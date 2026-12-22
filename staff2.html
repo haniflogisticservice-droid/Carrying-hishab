@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="bn"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Hishab</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f6f8;padding:15px}
+h2{text-align:center}
+input,select,button{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+button{background:#16a34a;color:#fff;border:0;font-weight:bold}
+.card{background:#fff;padding:12px;margin:10px 0;border-radius:10px}
+.total{background:#111827;color:#fff;padding:15px;border-radius:10px}
+.del{background:#dc2626}.wa{background:#25d366}.out{background:#555}
+</style></head><body>
+<h2>🚚 Staff Carrying Hishab</h2>
+<div id="loginBox">
+<select id="userName">
+<option>Md Rassel</option><option>Shahed</option>
+<option>Joni</option><option>Rashed</option><option>Maruf</option>
+</select>
+<input id="userPin" type="password" inputmode="numeric" placeholder="PIN dao">
+<button onclick="doLogin()">Login</button>
+</div>
+<div id="appBox" style="display:none">
+<h3 id="who"></h3>
+<input type="date" id="fDate">
+<input id="fGari" placeholder="Gari number">
+<input id="fRoute" placeholder="Kotha theke - kothay">
+<input type="number" id="fVara" placeholder="Vara (taka)">
+<input type="number" id="fKhoroch" placeholder="Khoroch (taka)">
+<button onclick="addEntry()">+ Entry Dao</button>
+<button class="out" onclick="location.reload()">Logout</button>
+<div class="total" id="totalBox"></div>
+<div id="listBox"></div>
+</div>
+<script>
+const pins={'Md Rassel':'9999','Shahed':'1111','Joni':'2222','Rashed':'3333','Maruf':'4444'};
+let me='';
+let data=JSON.parse(localStorage.getItem('staffHishab')||'[]');
+const $=id=>document.getElementById(id);
+function doLogin(){
+  const u=$('userName').value;
+  const p=$('userPin').value.trim();
+  if(p!==pins[u]){alert('PIN vul hoise');return;}
+  me=u;
+  $('loginBox').style.display='none';
+  $('appBox').style.display='block';
+  $('who').innerText='Login: '+me+(me=='Md Rassel'?' (Admin)':'');
+  $('fDate').value=new Date().toISOString().slice(0,10);
+  show();
+}
+function save(){localStorage.setItem('staffHishab',JSON.stringify(data));show();}
+function addEntry(){
+  if(!$('fVara').value){alert('Vara lekho');return;}
+  data.unshift({staff:me,date:$('fDate').value,gari:$('fGari').value,route:$('fRoute').value,vara:+$('fVara').value,khoroch:+$('fKhoroch').value||0});
+  $('fGari').value='';$('fRoute').value='';$('fVara').value='';$('fKhoroch').value='';
+  save();
+}
+function delEntry(i){if(confirm('Delete korba?')){data.splice(i,1);save();}}
+function show(){
+  let v=0,k=0,html='';
+  data.forEach((d,i)=>{
+    if(me!='Md Rassel'&&d.staff!=me)return;
+    v+=d.vara;k+=d.khoroch;
+    let msg=encodeURIComponent('Carrying Hishab\nStaff: '+d.staff+'\nTarikh: '+d.date+'\nGari: '+d.gari+'\nRoute: '+d.route+'\nVara: '+d.vara+'\nKhoroch: '+d.khoroch+'\nLabh: '+(d.vara-d.khoroch));
+    html+='<div class="card"><b>'+d.staff+'</b> | '+d.date+'<br>Gari: '+d.gari+'<br>'+d.route+'<br>Vara: ৳'+d.vara+' | Khoroch: ৳'+d.khoroch+'<br><b>Labh: ৳'+(d.vara-d.khoroch)+'</b><a href="https://wa.me/?text='+msg+'"><button class="wa">WhatsApp e Pathao</button></a><button class="del" onclick="delEntry('+i+')">Delete</button></div>';
+  });
+  $('listBox').innerHTML=html;
+  $('totalBox').innerHTML='Mot Vara: ৳'+v+'<br>Mot Khoroch: ৳'+k+'<br><b>Mot Labh: ৳'+(v-k)+'</b>';
+}
+</script></body></html>
