@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Carrying Hishab</title>
+<style>body{font-family:sans-serif;background:#f4f6f8;padding:15px}input,select,button,textarea{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box;border-radius:8px;border:1px solid #ccc}button{background:#16a34a;color:#fff;border:0;font-weight:bold}.card{background:#fff;padding:12px;margin:10px 0;border-radius:10px}.total{background:#111827;color:#fff;padding:15px;border-radius:10px}.sug{background:#fff3cd;padding:12px;margin:5px 0;border-radius:8px}label{font-weight:bold}</style></head>
+<body><h2>🚚 Carrying Hishab</h2>
+<div id="loginBox"><select id="userName"><option>Md Rassel</option><option>Shahed</option><option>Joni</option><option>Rashed</option><option>Maruf</option></select>
+<input id="userPin" type="password" inputmode="numeric" placeholder="PIN dao"><button onclick="doLogin()">Login</button></div>
+<div id="appBox" style="display:none"><h3 id="who"></h3>
+<label>Date</label><input type="date" id="fDate">
+<label>Vehicle No</label><input id="fVehicle" placeholder="Prothom 3 ta lekho" oninput="suggest()"><div id="sugBox"></div>
+<label>Driver Mobile</label><input id="fMobile" placeholder="Driver mobile">
+<label>Rent</label><input type="number" id="fRent" oninput="calc()">
+<label>Demurrage</label><input type="number" id="fDem" oninput="calc()">
+<label>Advance</label><input type="number" id="fAdvance" oninput="calc()">
+<label>Due Tk</label><input type="number" id="fDue" readonly>
+<label>Pay Date</label><input type="date" id="fPayDate">
+<label>Collector</label><input id="fCollector" readonly>
+<label>Note</label><textarea id="fNote"></textarea>
+<button onclick="addEntry()">+ Entry Dao</button><button style="background:#555" onclick="location.reload()">Logout</button>
+<div class="total" id="totalBox"></div><div id="listBox"></div></div>
+<script>
+const pins={'Md Rassel':'9999','Shahed':'1111','Joni':'2222','Rashed':'3333','Maruf':'4444'};let me='';let data=JSON.parse(localStorage.getItem('hishab3')||'[]');const $=i=>document.getElementById(i);
+function doLogin(){let u=$('userName').value;if($('userPin').value.trim()!=pins[u])return alert('PIN vul');me=u;$('loginBox').style.display='none';$('appBox').style.display='block';$('who').innerText='Login: '+me;$('fDate').value=new Date().toISOString().slice(0,10);$('fCollector').value=me;show()}
+function calc(){$('fDue').value=(+$('fRent').value||0)+(+$('fDem').value||0)-(+$('fAdvance').value||0)}
+function suggest(){let q=$('fVehicle').value.trim().toLowerCase();$('sugBox').innerHTML='';if(q.length<3)return;let s={};data.forEach((x,i)=>{if(x.vehicle.toLowerCase().startsWith(q)&&!s[x.vehicle]){s[x.vehicle]=1;$('sugBox').innerHTML+='<div class="sug" onclick="fillOld('+i+')"><b>'+x.vehicle+'</b><br>'+x.mobile+' | Rent '+x.rent+' | Advance '+x.advance+'</div>'}})}
+function fillOld(i){let x=data[i];$('fVehicle').value=x.vehicle;$('fMobile').value=x.mobile;$('fRent').value=x.rent;$('fDem').value=x.demurrage;$('fAdvance').value=x.advance;$('fNote').value=x.note||'';$('sugBox').innerHTML='';calc()}
+function addEntry(){if(!$('fVehicle').value||!$('fRent').value)return alert('Vehicle ar Rent lekho');calc();data.unshift({staff:me,date:$('fDate').value,vehicle:$('fVehicle').value,mobile:$('fMobile').value,rent:+$('fRent').value||0,demurrage:+$('fDem').value||0,advance:+$('fAdvance').value||0,due:+$('fDue').value||0,payDate:$('fPayDate').value,collector:me,note:$('fNote').value});localStorage.setItem('hishab3',JSON.stringify(data));location.reload()}
+function delEntry(i){if(confirm('Delete?')){data.splice(i,1);localStorage.setItem('hishab3',JSON.stringify(data));show()}}
+function show(){let r=0,a=0,d=0,h='';data.forEach((x,i)=>{if(me!='Md Rassel'&&x.staff!=me)return;r+=x.rent;a+=x.advance;d+=x.due;let m=encodeURIComponent('Date: '+x.date+'\nVehicle: '+x.vehicle+'\nMobile: '+x.mobile+'\nRent: '+x.rent+'\nDemurrage: '+x.demurrage+'\nAdvance: '+x.advance+'\nDue: '+x.due+'\nPay Date: '+x.payDate+'\nCollector: '+x.collector+'\nNote: '+x.note);h+='<div class="card"><b>'+x.vehicle+'</b> '+x.date+'<br>Mobile: '+x.mobile+'<br>Rent: '+x.rent+' Demurrage: '+x.demurrage+'<br>Advance: '+x.advance+' <b>Due: '+x.due+'</b><br>Pay Date: '+x.payDate+'<br>Collector: '+x.collector+'<br>'+x.note+'<a href="https://wa.me/?text='+m+'"><button>WhatsApp</button></a><button style="background:#dc2626" onclick="delEntry('+i+')">Delete</button></div>'});$('listBox').innerHTML=h;$('totalBox').innerHTML='Mot Rent: '+r+'<br>Mot Advance: '+a+'<br><b>Mot Due: '+d+'</b>'}
+</script></body></html>
