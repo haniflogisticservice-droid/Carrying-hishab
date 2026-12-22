@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carrying Hishab</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f6f8;padding:15px}
+h2{text-align:center}
+input,select,button,textarea{width:100%;padding:12px;margin:6px 0;font-size:16px;box-sizing:border-box;border:1px solid #ccc;border-radius:8px}
+button{background:#16a34a;color:#fff;border:0;font-weight:bold}
+.card{background:#fff;padding:12px;margin:10px 0;border-radius:10px}
+.total{background:#111827;color:#fff;padding:15px;border-radius:10px}
+.del{background:#dc2626}.wa{background:#25d366}.out{background:#555}
+.sug{background:#fff3cd;padding:12px;margin:5px 0;border-radius:8px;border:1px solid #f59e0b}
+label{font-weight:bold}
+</style></head><body>
+<h2>🚚 Carrying Hishab</h2>
+<div id="loginBox">
+<select id="userName">
+<option>Md Rassel</option><option>Shahed</option>
+<option>Joni</option><option>Rashed</option><option>Maruf</option>
+</select>
+<input id="userPin" type="password" inputmode="numeric" placeholder="PIN dao">
+<button onclick="doLogin()">Login</button>
+</div>
+<div id="appBox" style="display:none">
+<h3 id="who"></h3>
+<label>Date</label><input type="date" id="fDate">
+<label>Vehicle No</label><input id="fVehicle" placeholder="Prothom 3 ta lekho, auto ashbe" oninput="suggest()">
+<div id="sugBox"></div>
+<label>Driver Mobile</label><input id="fMobile" inputmode="tel" placeholder="Driver mobile">
+<label>Rent</label><input type="number" id="fRent" placeholder="Rent" oninput="calc()">
+<label>Demurrage</label><input type="number" id="fDem" placeholder="Demurrage" oninput="calc()">
+<label>Advance</label><input type="number" id="fAdvance" placeholder="Advance" oninput="calc()">
+<label>Due Tk</label><input type="number" id="fDue" readonly placeholder="Auto hishab hobe">
+<label>Pay Date</label><input type="date" id="fPayDate">
+<label>Collector</label><input id="fCollector" readonly>
+<label>Note</label><textarea id="fNote" placeholder="Note"></textarea>
+<button onclick="addEntry()">+ Entry Dao</button>
+<button class="out" onclick="location.reload()">Logout</button>
+<div class="total" id="totalBox"></div>
+<div id="listBox"></div>
+</div>
+<script>
+const pins={'Md Rassel':'9999','Shahed':'1111','Joni':'2222','Rashed':'3333','Maruf':'4444'};
+let me='';
+let data=JSON.parse(localStorage.getItem('carryingHishab3')||'[]');
+const $=id=>document.getElementById(id);
+function doLogin(){
+ const u=$('userName').value,p=$('userPin').value.trim();
+ if(p!==pins[u]){alert('PIN vul hoise');return;}
+ me=u;$('loginBox').style.display='none';$('appBox').style.display='block';
+ $('who').innerText='Login: '+me+(me=='Md Rassel'?' (Admin)':'');
+ $('fDate').value=new Date().toISOString().slice(0,10);
+ $('fCollector').value=me;show();
+}
+function calc(){
+ const r=+$('fRent').value||0,d=+$('fDem').value||0,a=+$('fAdvance').value||0;
+ $('fDue').value=(r+d)-a;
+}
+function suggest(){
+ const q=$('fVehicle').value.trim().toLowerCase();
+ $('sugBox').innerHTML='';
+ if(q.length<3)return;
+ let seen={};
+ data.forEach((x,i)=>{
+  if(x.vehicle.toLowerCase().startsWith(q)&&!seen[x.vehicle]){
+   seen[x.vehicle]=1;
+   $('sugBox').innerHTML+='<div class="sug" onclick="fillOld('+i+')"><b>'+x.vehicle+'</b><br>Mobile: '+x.mobile+' | Rent: '+x.rent+' | Advance: '+x.advance+'</div>';
+  }
+ });
+}
+function fillOld(i){
+ const x=data[i];
+ $('fVehicle').value=x.vehicle;$('fMobile').value=x.mobile;
+ $('fRent').value=x.rent;$('fDem').value=x.demurrage;
+ $('fAdvance').value=x.advance;$('fNote').value=x.note||'';
+ $('sugBox').innerHTML='';calc();
+}
+function save(){localStorage.setItem('carryingHishab3',JSON.stringify(data));show();}
+function addEntry(){
+ if(!$('fVehicle').value||!$('fRent').value){alert('Vehicle No ar Rent lekho');return;}
+ calc();
+ data.unshift({staff:me,date:$('fDate').value,vehicle:$('fVehicle').value,mobile:$('fMobile').value,rent:+$('fRent').value||0,demurrage:+$('fDem').value||0,advance:+$('fAdvance').value||0,due:+$('fDue').value||0,payDate:$('fPayDate').value,collector:$('fCollector').value,note:$('fNote').value});
+ $('fVehicle').value='';$('fMobile').value='';$('fRent').value='';$('fDem').value='';$('fAdvance').value='';$('fDue').value='';$('fPayDate').value='';$('fNote').value='';
+ $('fDate').value=new Date().toISOString().slice(0,10);
+ save();
+}
+function delEntry(i){if(confirm('Delete korba?')){data.splice(i,1);save();}}
+function show(){
+ let rent=0,adv=0,due=0,html='';
+ data.forEach((d,i)=>{
+  if(me!='Md Rassel'&&d.staff!=me)return;
+  rent+=d.rent;adv+=d.advance;due+=d.due;
+  let msg=encodeURIComponent('Carrying Hishab\nDate: '+d.date+'\nVehicle: '+d.vehicle+'\nDriver Mobile: '+d.mobile+'\nRent: '+d.rent+'\nDemurrage: '+d.demurrage+'\nAdvance: '+d.advance+'\nDue: '+d.due+'\nPay Date: '+d.payDate+'\nCollector: '+d.collector+'\nNote: '+d.note);
+  html+='<div class="card"><b>'+d.vehicle+'</b> | '+d.date+'<br>Driver Mobile: '+d.mobile+'<br>Rent: ৳'+d.rent+' | Demurrage: ৳'+d.demurrage+'<br>Advance: ৳'+d.advance+' | <b>Due: ৳'+d.due+'</b><br>Pay Date: '+d.payDate+'<br>Collector: '+d.collector+'<br>Note: '+d.note+'<a href="https://wa.me/?text='+msg+'"><button class="wa">WhatsApp e Pathao</button></a><button class="del" onclick="delEntry('+i+')">Delete</button></div>';
+ });
+ $('listBox').innerHTML=html;
+ $('totalBox').innerHTML='Mot Rent: ৳'+rent+'<br>Mot Advance: ৳'+adv+'<br><b>Mot Due: ৳'+due+'</b>';
+}
+</script></body></html>
