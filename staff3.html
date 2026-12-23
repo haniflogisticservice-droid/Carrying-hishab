@@ -86,11 +86,16 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 </main>
 
 <script>
-// Md Rassel = Admin (malik), Staff = shudhu Paid
-const USERS={'Md Rassel':{pin:'5491',role:'admin'},
-             'Staff':{pin:'1111',role:'staff'}};
+// Admin 2 jon, Staff 3 jon
+const USERS={
+ 'Md Rassel':{pin:'5491',role:'admin'},
+ 'Shahed':{pin:'5491',role:'admin'},
+ 'Md Rashed':{pin:'3333',role:'staff'},
+ 'Md Jony':{pin:'4444',role:'staff'},
+ 'Md Maruf':{pin:'5555',role:'staff'}
+};
 let me=localStorage.getItem('staffLogin')||'';
-let isAdmin=me=='Md Rassel';
+let isAdmin=USERS[me]&&USERS[me].role=='admin';
 
 let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
 function findHead(x){
