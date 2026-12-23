@@ -71,7 +71,7 @@ td small{color:#0b6b2f;font-weight:bold}
 <label>Demurage<input type="number" id="demurage" value="0"></label>
 <label>Collection<input type="number" id="collection" value="0"></label>
 <label>Load/Unload Point<input id="point" list="pointList"></label><datalist id="pointList"></datalist>
-<label>Transport Name<input id="transport" list="transportList"></label><datalist id="transportList"></datalist>
+<label>Transport Name<input id="transport" list="transportList"></datalist>
 </div>
 <div class="col">
 <label>Truck No. (serial diya lekho)<textarea id="trucks" rows="7">1. 
@@ -123,7 +123,9 @@ function clean(list){
   if(e.truck.length>30)return;
   if(/advance|collection|rent|note|paid|total|due/i.test(e.truck))return;
   if(!/[0-9]/.test(e.truck))return;
-  var key=e.fdate+'|'+e.truck.toLowerCase()+'|'+e.rent+'|'+e.advDepo+'|'+e.collection;
+  if(e.advDepo>e.rent)return;
+  if(e.collection>e.rent+e.demurage)return;
+  var key=e.fdate+'|'+e.truck.toLowerCase()+'|'+e.rent;
   if(seen[key])return;seen[key]=1;out.push(e)});
  return out}
 function loadLocal(){
