@@ -24,10 +24,16 @@ button.logout{background:#ffe4e1;color:#000}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
 th,td{border:1px solid #ccc;padding:6px;text-align:center;white-space:nowrap}
 th{background:#008000;color:#ffff00}
-.head td{background:#ffff00;color:#008000;font-weight:bold;white-space:pre-line}
+tfoot td{background:#008000;color:#ffff00;font-weight:bold}
+.head td{background:#ffff00;color:#006400;font-weight:900;font-size:18px;
+line-height:1.5;padding:14px;white-space:pre-line}
 .veh{color:#0000cc;font-weight:bold}
+.baki{background:#ffff00;color:#d60000;font-weight:900;font-size:17px}
+.rem{background:#ffe4e1;color:#d60000;font-weight:900;font-size:16px}
 td input{width:70px;padding:6px;text-align:center}
+.paidbtn{background:#28a745;color:#fff;padding:8px 14px;margin:0;width:auto}
 .del{background:#dc3545;color:#fff;padding:6px;margin:0;width:auto}
+.done{color:#28a745;font-weight:bold}
 </style></head><body>
 
 <header><h2>🚚 Hanif Logistic Service</h2><p>Vehicle Account</p></header>
@@ -42,7 +48,7 @@ td input{width:70px;padding:6px;text-align:center}
 <div id="app" style="display:none">
 <div class="total">
 Remaining Due: <span id="tB">0</span> Tk<br>
-Total Due: <span id="tD">0</span> | Paid: <span id="tP">0</span> |
+Total Rent: <span id="tR">0</span> | Total Due: <span id="tD">0</span> | Paid: <span id="tP">0</span><br>
 Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 </div>
 
@@ -56,10 +62,11 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 <label>Paste Full List (Headline + Vehicles + Mobile)</label>
 <textarea id="list" placeholder="11/12/2026 PORTLINK TO SAIHAM&#10;LOT:2200&#10;U ADV:17000&#10;S ADV:17000&#10;1.Dm ta 20-2787 48BL&#10;01754435575 M"></textarea>
 
-<label class="y">Advance (Per Vehicle)</label><input type="number" id="advance">
-<label>Due (Per Vehicle)</label><input type="number" id="due" value="3500">
-<label class="y">Paid (Per Vehicle)</label><input type="number" id="paid">
-<label>Commission (Per Vehicle)</label><input type="number" id="commission">
+<label class="y">Rent (Per Vehicle)</label><input type="number" id="rent" placeholder="Rent">
+<label>Advance (Per Vehicle)</label><input type="number" id="advance">
+<label class="y">Due (Per Vehicle)</label><input type="number" id="due" value="3500">
+<label>Paid (Per Vehicle)</label><input type="number" id="paid">
+<label class="y">Commission (Per Vehicle)</label><input type="number" id="commission">
 
 <button onclick="addAll()">+ Add All Vehicles</button>
 <button class="y" onclick="showAll()">Show All Dates</button>
@@ -67,17 +74,36 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 
 <div class="wrap"><table>
 <thead><tr><th>No</th><th>Date</th><th>Party</th><th>Vehicle No</th>
-<th>Advance</th><th>Due</th><th>Paid</th><th>Remaining Due</th>
+<th>Rent</th><th>Advance</th><th>Due</th><th>Paid</th><th>Remaining Due</th>
 <th>Commission</th><th>Action</th></tr></thead>
-<tbody id="tbody"></tbody></table></div>
+<tbody id="tbody"></tbody>
+<tfoot><tr><td colspan="4" id="fCount">Total 0 Vehicles</td>
+<td id="fR">0</td><td id="fA">0</td><td id="fD">0</td>
+<td id="fP">0</td><td id="fB">0</td><td id="fC">0</td><td></td></tr></tfoot>
+</table></div>
 </div>
 </main>
 
 <script>
 let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
+
+// Purano headline jekhanei thakuk khuje ber kora
+function findHead(x){
+  for(let k in x){
+    let v=x[k];
+    if(typeof v=='string' && (v.includes('LOT')||v.includes('PORTLINK')||v.includes('\n')))
+      return v;
+  }
+  return x.headline||x.head||x.title||x.group||x.route||'';
+}
 D.forEach(x=>{
   x.due=(+x.due||+x.baki||3500);x.baki=x.due;
   x.paid=+x.paid||0;x.advance=+x.advance||0;x.commission=+x.commission||0;
+  x.rent=+x.rent||(x.advance+x.due);
+  x.headline=findHead(x);
+  // Ei purano group-er headline na paile lal dag-er lekha bosbe
+  if(!x.headline && x.date=='2026-12-11')
+    x.headline='11/12/2026 PORTLINK TO SAIHAM\nLOT:2200\nU ADV:17000\nS ADV:17000';
 });
 save();
 function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
@@ -102,37 +128,51 @@ function addAll(){
     else{cur.mobile+=' '+s}
   });
   if(!vehicles.length)return alert('Vehicle list paoa jay nai');
+  let adv=+advance.value||0, rnt=+rent.value||0;
+  let du=rnt>0?(rnt-adv):(+due.value||3500);
+  if(!rnt)rnt=adv+du;
   vehicles.forEach(v=>D.push({
     date:date.value,party:party.value,headline:headline.join('\n'),
-    vehicle:v.vehicle,mobile:v.mobile,
-    advance:+advance.value||0,due:+due.value||3500,baki:+due.value||3500,
+    vehicle:v.vehicle,mobile:v.mobile,rent:rnt,
+    advance:adv,due:du,baki:du,
     paid:+paid.value||0,commission:+commission.value||0
   }));
   save();showAll();alert(vehicles.length+' vehicles saved');
+}
+function fullPaid(i){
+  D[i].paid=(D[i].paid>=D[i].due)?0:D[i].due;
+  save();showAll();
 }
 function setPaid(i,v){D[i].paid=+v||0;save();showAll()}
 function del(i){if(confirm('Delete?')){D.splice(i,1);save();showAll()}}
 function showAll(){
   let q=(search.value||'').toLowerCase();
-  let a=0,d=0,p=0,c=0,h='',lastHead='',no=0;
+  let a=0,d=0,p=0,c=0,r=0,h='',lastHead=null,no=0;
   D.forEach((x,i)=>{
     let text=((x.vehicle||'')+' '+(x.mobile||'')+' '+(x.party||'')).toLowerCase();
     if(q&&!text.includes(q))return;
-    no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;
+    no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;r+=x.rent;
     if(x.headline&&x.headline!=lastHead){
-      h+=`<tr class="head"><td colspan="10">${x.headline}</td></tr>`;
+      h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;
       lastHead=x.headline;
     }
+    let rem=x.due-x.paid,done=rem<=0;
     h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td>
     <td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td>
-    <td>${x.advance}</td><td>${x.due}</td>
-    <td><input type="number" value="${x.paid}" onchange="setPaid(${i},this.value)"></td>
-    <td><b>${x.due-x.paid}</b></td><td>${x.commission}</td>
-    <td><button class="del" onclick="del(${i})">Delete</button></td></tr>`;
+    <td><b>${x.rent}</b></td><td>${x.advance}</td>
+    <td class="baki">${done?'':x.due}</td>
+    <td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':
+      '<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">'}</td>
+    <td class="rem">${done?0:rem}</td><td>${x.commission}</td>
+    <td><button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>
+    <button class="del" onclick="del(${i})">Delete</button></td></tr>`;
   });
   tbody.innerHTML=h;
-  tA.textContent=a;tD.textContent=d;tP.textContent=p;
+  tR.textContent=r;tA.textContent=a;tD.textContent=d;tP.textContent=p;
   tB.textContent=d-p;tC.textContent=c;
+  fCount.textContent='Total '+no+' Vehicles';
+  fR.textContent=r;fA.textContent=a;fD.textContent=d;
+  fP.textContent=p;fB.textContent=d-p;fC.textContent=c;
 }
 if(localStorage.getItem('staffLogin')=='Md Rassel')start();
 </script></body></html>
