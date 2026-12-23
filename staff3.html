@@ -31,8 +31,9 @@ line-height:1.5;padding:14px;white-space:pre-line}
 .baki{background:#ffff00;color:#d60000;font-weight:900;font-size:17px}
 .rem{background:#ffe4e1;color:#d60000;font-weight:900;font-size:16px}
 td input{width:70px;padding:6px;text-align:center}
-.paidbtn{background:#28a745;color:#fff;padding:8px 14px;margin:0;width:auto}
-.del{background:#dc3545;color:#fff;padding:6px;margin:0;width:auto}
+.paidbtn{background:#28a745;color:#fff;padding:8px 12px;margin:2px;width:auto}
+.editbtn{background:#fd7e14;color:#fff;padding:8px 12px;margin:2px;width:auto}
+.del{background:#dc3545;color:#fff;padding:8px 12px;margin:2px;width:auto}
 .done{color:#28a745;font-weight:bold}
 </style></head><body>
 
@@ -40,7 +41,7 @@ td input{width:70px;padding:6px;text-align:center}
 <main>
 
 <div id="loginBox">
-<label>Name</label><input id="name" value="Md Rassel">
+<label>Name</label><input id="name" placeholder="Name">
 <label class="y">PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="PIN">
 <button onclick="login()">Login</button>
 </div>
@@ -52,7 +53,7 @@ Total Rent: <span id="tR">0</span> | Total Due: <span id="tD">0</span> | Paid: <
 Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 </div>
 
-<p><b>Login: Md Rassel</b></p>
+<p><b id="who"></b></p>
 
 <label>🔍 Search (2/3 Digit)</label>
 <input id="search" placeholder="278 / 0175 / Party Name" oninput="showAll()">
@@ -85,14 +86,17 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 </main>
 
 <script>
-let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
+// Md Rassel = Admin (malik), Staff = shudhu Paid
+const USERS={'Md Rassel':{pin:'5491',role:'admin'},
+             'Staff':{pin:'1111',role:'staff'}};
+let me=localStorage.getItem('staffLogin')||'';
+let isAdmin=me=='Md Rassel';
 
-// Purano headline jekhanei thakuk khuje ber kora
+let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
 function findHead(x){
   for(let k in x){
     let v=x[k];
-    if(typeof v=='string' && (v.includes('LOT')||v.includes('PORTLINK')||v.includes('\n')))
-      return v;
+    if(typeof v=='string'&&(v.includes('LOT')||v.includes('PORTLINK')||v.includes('\n')))return v;
   }
   return x.headline||x.head||x.title||x.group||x.route||'';
 }
@@ -101,21 +105,23 @@ D.forEach(x=>{
   x.paid=+x.paid||0;x.advance=+x.advance||0;x.commission=+x.commission||0;
   x.rent=+x.rent||(x.advance+x.due);
   x.headline=findHead(x);
-  // Ei purano group-er headline na paile lal dag-er lekha bosbe
-  if(!x.headline && x.date=='2026-12-11')
+  if(!x.headline&&x.date=='2026-12-11')
     x.headline='11/12/2026 PORTLINK TO SAIHAM\nLOT:2200\nU ADV:17000\nS ADV:17000';
 });
 save();
 function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
 function login(){
-  if(document.getElementById('name').value.trim()=='Md Rassel' &&
-     document.getElementById('pin').value=='5491'){
-    localStorage.setItem('staffLogin','Md Rassel');start();
+  let n=document.getElementById('name').value.trim();
+  let p=document.getElementById('pin').value;
+  if(USERS[n]&&USERS[n].pin==p){
+    me=n;isAdmin=USERS[n].role=='admin';
+    localStorage.setItem('staffLogin',n);start();
   }else alert('Name or PIN wrong');
 }
 function logout(){localStorage.removeItem('staffLogin');location.reload()}
 function start(){
   loginBox.style.display='none';app.style.display='block';
+  who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff)');
   date.value=new Date().toISOString().slice(0,10);showAll();
 }
 function addAll(){
@@ -128,23 +134,49 @@ function addAll(){
     else{cur.mobile+=' '+s}
   });
   if(!vehicles.length)return alert('Vehicle list paoa jay nai');
-  let adv=+advance.value||0, rnt=+rent.value||0;
+  let adv=+advance.value||0,rnt=+rent.value||0;
   let du=rnt>0?(rnt-adv):(+due.value||3500);
   if(!rnt)rnt=adv+du;
   vehicles.forEach(v=>D.push({
     date:date.value,party:party.value,headline:headline.join('\n'),
-    vehicle:v.vehicle,mobile:v.mobile,rent:rnt,
-    advance:adv,due:du,baki:du,
-    paid:+paid.value||0,commission:+commission.value||0
+    vehicle:v.vehicle,mobile:v.mobile,rent:rnt,advance:adv,
+    due:du,baki:du,paid:+paid.value||0,commission:+commission.value||0
   }));
   save();showAll();alert(vehicles.length+' vehicles saved');
 }
 function fullPaid(i){
-  D[i].paid=(D[i].paid>=D[i].due)?0:D[i].due;
+  if(D[i].paid>=D[i].due){
+    if(!isAdmin)return alert('Paid undo shudhu Admin korte parbe');
+    D[i].paid=0;
+  }else{
+    if(!confirm('Paid confirm?'))return;
+    D[i].paid=D[i].due;
+  }
   save();showAll();
 }
-function setPaid(i,v){D[i].paid=+v||0;save();showAll()}
-function del(i){if(confirm('Delete?')){D.splice(i,1);save();showAll()}}
+function edit(i){
+  if(!isAdmin)return alert('Edit shudhu Admin korte parbe');
+  let x=D[i],v;
+  v=prompt('Rent (Vara)',x.rent);if(v===null)return;x.rent=+v||0;
+  v=prompt('Advance (Ogrim)',x.advance);if(v===null)return;x.advance=+v||0;
+  v=prompt('Due (Baki)',x.rent-x.advance);if(v===null)return;
+  x.due=+v||0;x.baki=x.due;
+  if(!x.rent)x.rent=x.advance+x.due;
+  v=prompt('Paid',x.paid);if(v===null)return;x.paid=+v||0;
+  v=prompt('Commission',x.commission);if(v===null)return;x.commission=+v||0;
+  v=prompt('Vehicle No',x.vehicle||'');if(v===null)return;x.vehicle=v;
+  v=prompt('Mobile',x.mobile||'');if(v===null)return;x.mobile=v;
+  v=prompt('Party Name',x.party||'');if(v===null)return;x.party=v;
+  save();showAll();alert('Edit saved');
+}
+function setPaid(i,v){
+  if(D[i].paid>0&&!isAdmin)return alert('Paid bodlano shudhu Admin parbe');
+  D[i].paid=+v||0;save();showAll();
+}
+function del(i){
+  if(!isAdmin)return alert('Delete shudhu Admin korte parbe');
+  if(confirm('Delete?')){D.splice(i,1);save();showAll()}
+}
 function showAll(){
   let q=(search.value||'').toLowerCase();
   let a=0,d=0,p=0,c=0,r=0,h='',lastHead=null,no=0;
@@ -153,19 +185,21 @@ function showAll(){
     if(q&&!text.includes(q))return;
     no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;r+=x.rent;
     if(x.headline&&x.headline!=lastHead){
-      h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;
-      lastHead=x.headline;
+      h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;lastHead=x.headline;
     }
-    let rem=x.due-x.paid,done=rem<=0;
+    let rem=x.due-x.paid,done=rem<=0,action='';
+    if(!done)action+=`<button class="paidbtn" onclick="fullPaid(${i})">Paid</button>`;
+    else if(isAdmin)action+=`<button class="paidbtn" onclick="fullPaid(${i})">Undo</button>`;
+    if(isAdmin)action+=`<button class="editbtn" onclick="edit(${i})">Edit</button>
+                        <button class="del" onclick="del(${i})">Delete</button>`;
     h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td>
     <td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td>
     <td><b>${x.rent}</b></td><td>${x.advance}</td>
     <td class="baki">${done?'':x.due}</td>
     <td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':
-      '<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">'}</td>
+      (isAdmin?'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">':'0')}</td>
     <td class="rem">${done?0:rem}</td><td>${x.commission}</td>
-    <td><button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>
-    <button class="del" onclick="del(${i})">Delete</button></td></tr>`;
+    <td>${action}</td></tr>`;
   });
   tbody.innerHTML=h;
   tR.textContent=r;tA.textContent=a;tD.textContent=d;tP.textContent=p;
@@ -174,5 +208,5 @@ function showAll(){
   fR.textContent=r;fA.textContent=a;fD.textContent=d;
   fP.textContent=p;fB.textContent=d-p;fC.textContent=c;
 }
-if(localStorage.getItem('staffLogin')=='Md Rassel')start();
+if(USERS[me])start();
 </script></body></html>
