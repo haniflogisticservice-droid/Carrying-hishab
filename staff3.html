@@ -20,6 +20,10 @@ button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:6px;
 background:#008000;color:#ffff00;font-weight:bold;font-size:15px}
 button.y{background:#ffff00;color:#008000}
 button.logout{background:#ffe4e1;color:#000}
+#partyBtns{margin-top:10px}
+.pbtn{width:auto;padding:10px 14px;margin:3px;background:#fff;color:#008000;
+border:2px solid #008000;border-radius:20px;font-size:14px}
+.pbtn.active{background:#008000;color:#ffff00}
 .wrap{overflow-x:auto;margin-top:12px}
 table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
 th,td{border:1px solid #ccc;padding:6px;text-align:center;white-space:nowrap}
@@ -54,6 +58,7 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 </div>
 
 <p><b id="who"></b></p>
+<div id="partyBtns"></div>
 
 <label>🔍 Search (2/3 Digit)</label>
 <input id="search" placeholder="278 / 0175 / Party Name" oninput="showAll()">
@@ -70,7 +75,7 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 <label class="y">Commission (Per Vehicle)</label><input type="number" id="commission">
 
 <button onclick="addAll()">+ Add All Vehicles</button>
-<button class="y" onclick="showAll()">Show All Dates</button>
+<button class="y" onclick="setParty('')">Show All Parties</button>
 <button class="logout" onclick="logout()">Logout</button>
 
 <div class="wrap"><table>
@@ -86,7 +91,6 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 </main>
 
 <script>
-// Admin 2 jon, Staff 3 jon
 const USERS={
  'Md Rassel':{pin:'5491',role:'admin'},
  'Shahed':{pin:'5491',role:'admin'},
@@ -96,6 +100,7 @@ const USERS={
 };
 let me=localStorage.getItem('staffLogin')||'';
 let isAdmin=USERS[me]&&USERS[me].role=='admin';
+let partyFilter='';
 
 let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
 function findHead(x){
@@ -129,7 +134,9 @@ function start(){
   who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff)');
   date.value=new Date().toISOString().slice(0,10);showAll();
 }
+function setParty(p){partyFilter=p;showAll()}
 function addAll(){
+  if(!party.value.trim())return alert('Party Name likho');
   let lines=list.value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
   let headline=[],vehicles=[],cur=null;
   lines.forEach(s=>{
@@ -143,11 +150,12 @@ function addAll(){
   let du=rnt>0?(rnt-adv):(+due.value||3500);
   if(!rnt)rnt=adv+du;
   vehicles.forEach(v=>D.push({
-    date:date.value,party:party.value,headline:headline.join('\n'),
+    date:date.value,party:party.value.trim(),headline:headline.join('\n'),
     vehicle:v.vehicle,mobile:v.mobile,rent:rnt,advance:adv,
     due:du,baki:du,paid:+paid.value||0,commission:+commission.value||0
   }));
-  save();showAll();alert(vehicles.length+' vehicles saved');
+  save();partyFilter=party.value.trim();showAll();
+  alert(vehicles.length+' vehicles saved: '+party.value);
 }
 function fullPaid(i){
   if(D[i].paid>=D[i].due){
@@ -183,9 +191,18 @@ function del(i){
   if(confirm('Delete?')){D.splice(i,1);save();showAll()}
 }
 function showAll(){
+  // Party buttons auto
+  let parties=[...new Set(D.map(x=>(x.party||'').trim()).filter(Boolean))];
+  let pb=`<button class="pbtn ${partyFilter==''?'active':''}" onclick="setParty('')">All Parties</button>`;
+  parties.forEach(p=>{
+    pb+=`<button class="pbtn ${partyFilter==p?'active':''}" onclick="setParty('${p.replace(/'/g,"\\'")}')">${p}</button>`;
+  });
+  partyBtns.innerHTML=pb;
+
   let q=(search.value||'').toLowerCase();
   let a=0,d=0,p=0,c=0,r=0,h='',lastHead=null,no=0;
   D.forEach((x,i)=>{
+    if(partyFilter&&(x.party||'').trim()!=partyFilter)return;
     let text=((x.vehicle||'')+' '+(x.mobile||'')+' '+(x.party||'')).toLowerCase();
     if(q&&!text.includes(q))return;
     no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;r+=x.rent;
