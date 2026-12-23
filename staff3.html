@@ -123,15 +123,17 @@ function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
 function login(){
   let n=document.getElementById('name').value.trim();
   let p=document.getElementById('pin').value;
-  if(USERS[n]&&USERS[n].pin==p){
-    me=n;isAdmin=USERS[n].role=='admin';
-    localStorage.setItem('staffLogin',n);start();
+  // Name boro-choto hater jemon likhuk, milbe
+  let key=Object.keys(USERS).find(k=>k.toLowerCase()==n.toLowerCase());
+  if(key&&USERS[key].pin==p){
+    me=key;isAdmin=USERS[key].role=='admin';
+    localStorage.setItem('staffLogin',key);start();
   }else alert('Name or PIN wrong');
 }
 function logout(){localStorage.removeItem('staffLogin');location.reload()}
 function start(){
   loginBox.style.display='none';app.style.display='block';
-  who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff)');
+  who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff - View Only)');
   date.value=new Date().toISOString().slice(0,10);showAll();
 }
 function setParty(p){partyFilter=p;showAll()}
@@ -152,16 +154,15 @@ function addAll(){
   vehicles.forEach(v=>D.push({
     date:date.value,party:party.value.trim(),headline:headline.join('\n'),
     vehicle:v.vehicle,mobile:v.mobile,rent:rnt,advance:adv,
-    due:du,baki:du,paid:+paid.value||0,commission:+commission.value||0
+    due:du,baki:du,paid:isAdmin?(+paid.value||0):0,commission:+commission.value||0
   }));
   save();partyFilter=party.value.trim();showAll();
   alert(vehicles.length+' vehicles saved: '+party.value);
 }
 function fullPaid(i){
-  if(D[i].paid>=D[i].due){
-    if(!isAdmin)return alert('Paid undo shudhu Admin korte parbe');
-    D[i].paid=0;
-  }else{
+  if(!isAdmin)return alert('Paid shudhu Admin dite parbe');
+  if(D[i].paid>=D[i].due){D[i].paid=0}
+  else{
     if(!confirm('Paid confirm?'))return;
     D[i].paid=D[i].due;
   }
@@ -183,7 +184,7 @@ function edit(i){
   save();showAll();alert('Edit saved');
 }
 function setPaid(i,v){
-  if(D[i].paid>0&&!isAdmin)return alert('Paid bodlano shudhu Admin parbe');
+  if(!isAdmin)return alert('Paid shudhu Admin dite parbe');
   D[i].paid=+v||0;save();showAll();
 }
 function del(i){
@@ -191,7 +192,6 @@ function del(i){
   if(confirm('Delete?')){D.splice(i,1);save();showAll()}
 }
 function showAll(){
-  // Party buttons auto
   let parties=[...new Set(D.map(x=>(x.party||'').trim()).filter(Boolean))];
   let pb=`<button class="pbtn ${partyFilter==''?'active':''}" onclick="setParty('')">All Parties</button>`;
   parties.forEach(p=>{
@@ -210,10 +210,12 @@ function showAll(){
       h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;lastHead=x.headline;
     }
     let rem=x.due-x.paid,done=rem<=0,action='';
-    if(!done)action+=`<button class="paidbtn" onclick="fullPaid(${i})">Paid</button>`;
-    else if(isAdmin)action+=`<button class="paidbtn" onclick="fullPaid(${i})">Undo</button>`;
-    if(isAdmin)action+=`<button class="editbtn" onclick="edit(${i})">Edit</button>
-                        <button class="del" onclick="del(${i})">Delete</button>`;
+    // Staff er kono button nai, shudhu Admin
+    if(isAdmin){
+      action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>
+               <button class="editbtn" onclick="edit(${i})">Edit</button>
+               <button class="del" onclick="del(${i})">Delete</button>`;
+    }
     h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td>
     <td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td>
     <td><b>${x.rent}</b></td><td>${x.advance}</td>
