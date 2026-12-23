@@ -98,7 +98,7 @@ td small{color:#0b6b2f;font-weight:bold}
 <script>
 var role=sessionStorage.getItem('hanifRole')||'';
 var userName=sessionStorage.getItem('hanifName')||'';
-var editIndex=-1,entries=[],syncDoc=null,pushTimer=null;
+var editIndex=-1,entries=[],syncDoc=null,pushTimer=null,cloudReady=false;
 function g(id){return document.getElementById(id)}
 function n(id){return Number(g(id).value)||0}
 function isAdmin(){return role=='admin'}
@@ -106,33 +106,31 @@ function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+
 function fmtDate(d){var p=String(d||'').split('-');return p.length==3?p[2]+'-'+p[1]+'-'+p[0]:d}
 function norm(e){
  e.fdate=e.fdate||e.date||today();
- e.truck=e.truck||e.truckNo||e.vehicle||'';
+ e.truck=String(e.truck||e.truckNo||e.vehicle||'').trim();
  e.rent=Number(e.rent)||0;e.commission=Number(e.commission)||0;
  e.advDepo=(Number(e.advDepo)||0)+(Number(e.advOffice)||0)+(Number(e.advance)||0);
  e.demurage=Number(e.demurage)||0;e.collection=Number(e.collection)||0;
  e.expenses=Number(e.expenses)||0;e.vehicleWork=Number(e.vehicleWork)||0;
  e.khoraki=Number(e.khoraki)||0;e.note=e.note||'';
  e.point=e.point||'';e.transport=e.transport||'';
- if(!e.id)e.id=e.fdate+'|'+e.truck+'|'+e.rent+'|'+e.collection+'|'+e.note;
+ if(!e.id)e.id=e.fdate+'|'+e.truck+'|'+e.rent+'|'+e.collection;
  return e}
-function merge(list){
+function clean(list){
  var seen={},out=[];
- (list||[]).concat(entries).forEach(function(e){
+ (list||[]).forEach(function(e){
   if(!e||typeof e!='object')return;e=norm(e);
-  if(!e.truck&&!e.rent)return;
-  if(seen[e.id])return;seen[e.id]=1;out.push(e)});
- entries=out}
+  if(!e.truck||!e.rent)return;
+  if(e.truck.length>30)return;
+  if(/advance|collection|rent|note|paid|total|due/i.test(e.truck))return;
+  if(!/[0-9]/.test(e.truck))return;
+  var key=e.fdate+'|'+e.truck.toLowerCase()+'|'+e.rent+'|'+e.advDepo+'|'+e.collection;
+  if(seen[key])return;seen[key]=1;out.push(e)});
+ return out}
 function loadLocal(){
- for(var i=0;i<localStorage.length;i++){
-  try{var v=JSON.parse(localStorage.getItem(localStorage.key(i)));
-   if(Array.isArray(v))merge(v);
-   if(v&&Array.isArray(v.entries))merge(v.entries);
-   if(v&&v.data)for(var k in v.data){
-     var x=JSON.parse(v.data[k]);if(Array.isArray(x))merge(x)}
-  }catch(e){}}}
+ try{entries=clean(JSON.parse(localStorage.getItem('carryingEntries')||'[]'))}catch(e){entries=[]}}
 function store(push){
  localStorage.setItem('carryingEntries',JSON.stringify(entries));
- if(push!==false&&syncDoc){
+ if(push!==false&&syncDoc&&cloudReady){
   clearTimeout(pushTimer);
   pushTimer=setTimeout(function(){
    syncDoc.set({entries:entries,time:Date.now()}).then(function(){
@@ -174,7 +172,7 @@ function saveEntry(){
    note:g('note').value,paidDate:old,entryBy:userName});
   if(editIndex>=0){entries[editIndex]=e;editIndex=-1;g('saveBtn').innerText='সেভ করো'}
   else entries.unshift(e);count++}
- store();g('month').value=String(g('fdate').value).slice(0,7);
+ entries=clean(entries);store();g('month').value=String(g('fdate').value).slice(0,7);
  blankTrucks();render();alert(count+' garir hisab save hoise')}
 function editEntry(i){if(!isAdmin())return;var e=entries[i];editIndex=i;
  g('fdate').value=e.fdate||'';
@@ -229,10 +227,11 @@ calc();applyRole();
 firebase.initializeApp({apiKey:"AIzaSyAsmEKo-f6PL10yO7gVDtkKx3TLdHfxwD4",authDomain:"amar-hisab-ebbea.firebaseapp.com",projectId:"amar-hisab-ebbea",storageBucket:"amar-hisab-ebbea.firebasestorage.app",messagingSenderId:"487765528976",appId:"1:487765528976:web:f00785b91a0c8eb10de315"});
 syncDoc=firebase.firestore().collection("sync").doc("carrying-hishab");
 syncDoc.onSnapshot(function(snap){
- var before=entries.length;
- if(snap.exists)merge(snap.data().entries||[]);
+ var cloud=snap.exists?clean(snap.data().entries||[]):[];
+ var rawCount=snap.exists?(snap.data().entries||[]).length:0;
+ entries=cloud;cloudReady=true;
  store(false);render();
  g('syncText').innerText='Sync: OK ✅';
- if(entries.length>before||!snap.exists)store()});
+ if(rawCount!=cloud.length)store()});
 </script>
 </body></html>
