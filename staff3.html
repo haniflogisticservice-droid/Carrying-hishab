@@ -1,44 +1,42 @@
-<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hanif Logistic</title><style>body{font-family:sans-serif;background:#fffef5;padding:12px;margin:0 auto;max-width:1200px}.h{background:#0B7A2E;color:#FFE600;text-align:center;padding:18px;margin:-12px -12px 12px;border-bottom:5px solid #FFE600}input,select,button,textarea{width:100%;padding:12px;margin:0 0 10px;font-size:16px;box-sizing:border-box;border-radius:0 0 10px 10px;border:2px solid #e5e7eb;background:#fff}button{background:#0B7A2E;color:#FFE600;border:0;font-weight:bold;border-radius:10px;cursor:pointer}label{display:block;font-weight:bold;padding:8px 12px;border-radius:10px 10px 0 0}.b{background:#0B7A2E;color:#FFE600}.y{background:#FFE600;color:#0B7A2E}.bi{border-color:#6fbf7f;background:#eef9f0}.yi{border-color:#FFE600;background:#fffde7}.t{position:sticky;top:0;z-index:9;background:#0B7A2E;color:#FFE600;padding:12px;border-radius:10px;font-weight:bold;text-align:center;font-size:20px;border:3px solid #FFE600}.w{overflow-x:auto;background:#fff;border:2px solid #0B7A2E;border-radius:10px}table{border-collapse:collapse;min-width:1000px;width:100%}th,td{border:1px solid #fff;padding:9px;white-space:nowrap;text-align:center}th:nth-child(odd){background:#0B7A2E;color:#FFE600}th:nth-child(even){background:#FFE600;color:#0B7A2E}td:nth-child(odd){background:#eef9f0}td:nth-child(even){background:#fffde7}.head td{background:#FFE600!important;color:#0B7A2E;font-weight:bold;font-size:18px;line-height:1.7}.mot td{background:#0B7A2E!important;color:#FFE600;font-weight:bold;font-size:17px}.paid{color:#dc2626;text-decoration:line-through;font-weight:bold}td button{padding:8px;margin:2px}td input{padding:8px;margin:0;width:110px}.mob{color:#555;font-size:14px}#auto{background:#0B7A2E;color:#FFE600;padding:12px;border-radius:10px;font-weight:bold;text-align:center;margin-bottom:10px;font-size:18px;line-height:1.6}#search{border:3px solid #0B7A2E;font-size:20px;font-weight:bold;text-align:center}@media(min-width:800px){.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}textarea{height:260px}}</style></head><body>
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hanif Logistic</title><style>body{font-family:sans-serif;background:#fffef5;padding:12px;margin:0}.h{background:#0B7A2E;color:#FFE600;text-align:center;padding:18px;margin:-12px -12px 12px;border-bottom:5px solid #FFE600}input,select,button,textarea{width:100%;padding:12px;margin:0 0 10px;font-size:16px;box-sizing:border-box;border-radius:0 0 10px 10px;border:2px solid #e5e7eb;background:#fff}button{background:#0B7A2E;color:#FFE600;border:0;font-weight:bold;border-radius:10px}label{display:block;font-weight:bold;padding:8px 12px;border-radius:10px 10px 0 0}.b{background:#0B7A2E;color:#FFE600}.y{background:#FFE600;color:#0B7A2E}.bi{border-color:#6fbf7f;background:#eef9f0}.yi{border-color:#FFE600;background:#fffde7}.t{position:sticky;top:0;z-index:9;background:#0B7A2E;color:#FFE600;padding:12px;border-radius:10px;font-weight:bold;text-align:center;font-size:20px;border:3px solid #FFE600}.w{overflow-x:auto;background:#fff;border:2px solid #0B7A2E;border-radius:10px}table{border-collapse:collapse;min-width:980px;width:100%}th,td{border:1px solid #fff;padding:9px;white-space:nowrap;text-align:center}th:nth-child(odd){background:#0B7A2E;color:#FFE600}th:nth-child(even){background:#FFE600;color:#0B7A2E}td:nth-child(odd){background:#eef9f0}td:nth-child(even){background:#fffde7}.head td{background:#FFE600!important;color:#0B7A2E;font-weight:bold;font-size:18px;line-height:1.7;text-align:center}.mot td{background:#0B7A2E!important;color:#FFE600;font-weight:bold;font-size:17px}.paid{color:#dc2626;text-decoration:line-through;font-weight:bold}td button{padding:8px;margin:2px}td input{padding:8px;margin:0;width:110px}.mob{color:#555;font-size:14px}#search{border:3px solid #0B7A2E;font-size:20px;font-weight:bold;text-align:center}</style></head><body>
 <div class="h"><h1>🚚 Hanif Logistic Service</h1><b>Vehicle Account</b></div>
 <div id="L"><select id="u"><option>Md Rassel</option><option>Shahed</option><option>Joni</option><option>Rashed</option><option>Maruf</option></select><input id="pin" type="password" inputmode="numeric" placeholder="PIN"><button onclick="login()">Login</button></div>
 <div id="A" style="display:none"><div class="t" id="tot">Loading...</div><h3 id="who"></h3>
 <label class="b">🔍 Search (2/3 Digit)</label><input id="search" placeholder="278 / 0175 / Party Name" oninput="show()">
-<div class="grid"><div><label class="b">Date</label><input class="bi" type="date" id="date" onchange="show()"></div>
-<div><label class="y">Party Name</label><input class="yi" id="party" placeholder="Party Name"></div></div>
-<label class="b">Paste Full List</label><textarea class="bi" id="veh" rows="12" oninput="calc()" placeholder="11/12/2026 PORTLINK TO SAIHAM&#10;LOT:2200&#10;U ADV:17000&#10;S ADV:17000&#10;1.Dm ta 20-2787 48BL&#10;01754435575 M"></textarea>
-<div class="grid"><div><label class="y">Rent / ভাড়া (1 Vehicle)</label><input class="yi" type="number" id="rent" oninput="calc()"></div>
-<div><label class="b">Advance / অগ্রীম (1 Vehicle)</label><input class="bi" type="number" id="adv" oninput="calc()"></div></div>
-<div id="auto">Vehicles: 0<br>Total Rent: 0 | Total Advance: 0<br>Total Due: 0</div>
+<label class="b">Date</label><input class="bi" type="date" id="date" onchange="show()">
+<label class="y">Party Name</label><input class="yi" id="party" placeholder="Party Name">
+<label class="b">Paste Full List (Headline + Vehicles + Mobile)</label><textarea class="bi" id="veh" rows="10" placeholder="11/12/2026 PORTLINK TO SAIHAM&#10;LOT:2200&#10;U ADV:17000&#10;S ADV:17000&#10;1.Dm ta 20-2787 48BL&#10;01754435575 M"></textarea>
+<label class="y">Advance (Per Vehicle)</label><input class="yi" type="number" id="adv">
+<label class="b">Due (Per Vehicle)</label><input class="bi" type="number" id="baki">
+<label class="y">Paid (Per Vehicle)</label><input class="yi" type="number" id="pori">
+<label class="b">Commission (Per Vehicle)</label><input class="bi" type="number" id="com">
 <button onclick="add()">+ Add All Vehicles</button>
-<button style="background:#FFE600;color:#0B7A2E" onclick="date.value='';search.value='';show()">Show All</button>
+<button style="background:#FFE600;color:#0B7A2E" onclick="date.value='';search.value='';show()">Show All Dates</button>
 <button style="background:#fee2e2;color:#000" onclick="logout()">Logout</button>
 <div class="w" id="list"></div></div>
 <script>
 let DB='https://amar-hisab-ebbea-default-rtdb.firebaseio.com/hisab.json';
-let P={'Md Rassel':'5491','Shahed':'1111','Joni':'2222','Rashed':'3333','Maruf':'4444'},me=localStorage.me||'',D=JSON.parse(localStorage.hishab55||'[]');
-async function load(){try{let r=await fetch(DB),x=await r.json();if(Array.isArray(x)){D=x;localStorage.hishab55=JSON.stringify(D)}else if(D.length){await save()}}catch(e){}show()}
-async function save(){localStorage.hishab55=JSON.stringify(D);try{await fetch(DB,{method:'PUT',body:JSON.stringify(D)})}catch(e){alert('Internet nai, phone e save hoise')}}
+let P={'Md Rassel':'5491','Shahed':'1111','Joni':'2222','Rashed':'3333','Maruf':'4444'},me=localStorage.me||'',D=JSON.parse(localStorage.hishab51||'[]');
+async function load(){try{let r=await fetch(DB),x=await r.json();if(Array.isArray(x)&&x.length){D=x;localStorage.hishab51=JSON.stringify(D)}else if(D.length){await save()}}catch(e){}show()}
+async function save(){localStorage.hishab51=JSON.stringify(D);try{await fetch(DB,{method:'PUT',body:JSON.stringify(D)})}catch(e){alert('Internet nai, phone e save hoise')}}
 function openApp(){L.style.display='none';A.style.display='block';who.innerText='Login: '+me;date.value=new Date().toISOString().slice(0,10);load();setInterval(load,10000)}
 function login(){if(pin.value.trim()!=P[u.value])return alert('Wrong PIN');me=u.value;localStorage.me=me;openApp()}
 function logout(){localStorage.removeItem('me');location.reload()}
 if(me&&P[me])openApp();
-function countCars(){return veh.value.split('\n').filter(s=>/^\s*\d+\s*[.)]/.test(s)).length}
-function calc(){let n=countCars(),r=+rent.value||0,a=+adv.value||0;auto.innerHTML='Vehicles: '+n+'<br>Total Rent: '+(n*r)+' | Total Advance: '+(n*a)+'<br>Total Due: '+(n*(r-a))}
 async function add(){await load();let lines=veh.value.split('\n').map(x=>x.trim()).filter(Boolean),head=[],cars=[],cur=null;
 lines.forEach(s=>{if(/^\d+\s*[.)]/.test(s)){cur={vehicle:s,mobile:''};cars.push(cur)}else if(cur&&/^01\d/.test(s)){cur.mobile+=(cur.mobile?' / ':'')+s}else if(!cur){head.push(s)}else{cur.mobile+=(cur.mobile?' / ':'')+s}});
 if(!date.value||!cars.length)return alert('Enter Date and Vehicle List with 1. 2. 3.');
-if(!rent.value)return alert('Rent / ভাড়া দাও');
 if(head.length)D.push({staff:me,date:date.value,headline:head.join('<br>')});
-cars.forEach(c=>D.push({staff:me,date:date.value,party:party.value,vehicle:c.vehicle,mobile:c.mobile,rent:+rent.value||0,advance:+adv.value||0,porishodh:0}));
-await save();search.value='';show();alert(cars.length+' Vehicles Added');veh.value='';rent.value='';adv.value='';calc()}
+cars.forEach(c=>D.push({staff:me,date:date.value,party:party.value,vehicle:c.vehicle,mobile:c.mobile,advance:+adv.value||0,baki:+baki.value||0,porishodh:+pori.value||0,commission:+com.value||0}));
+await save();search.value='';show();alert(cars.length+' Vehicles Added');veh.value='';adv.value='';baki.value='';pori.value='';com.value=''}
 async function del(i){if(confirm('Delete?')){D.splice(i,1);await save();show()}}
 async function pay(i,v){D[i].porishodh=+v||0;await save();show()}
-function show(){let q=search.value.trim().toLowerCase(),n=0,tr=0,ta=0,tp=0,h='<table><tr><th>No</th><th>Date</th><th>Party</th><th>Vehicle No</th><th>Rent</th><th>Advance</th><th>Due</th><th>Paid</th><th>Remaining Due</th><th>Action</th></tr>';
+function show(){let q=search.value.trim().toLowerCase(),n=0,ta=0,tb=0,tp=0,tc=0,h='<table><tr><th>No</th><th>Date</th><th>Party</th><th>Vehicle No</th><th>Advance</th><th>Due</th><th>Paid</th><th>Remaining Due</th><th>Commission</th><th>Action</th></tr>';
 D.forEach((x,i)=>{if(me!='Md Rassel'&&x.staff!=me)return;if(date.value&&x.date!=date.value&&!q)return;
 if(x.headline){if(!q||x.headline.toLowerCase().includes(q))h+='<tr class=head><td colspan=9>'+x.headline+'</td><td><button style="background:#fee2e2;color:#000" onclick="del('+i+')">Delete</button></td></tr>';return}
-let all=(x.date+' '+x.party+' '+x.vehicle+' '+(x.mobile||'')+' '+x.rent+' '+x.advance).toLowerCase();if(q&&!all.includes(q))return;
-let p=x.porishodh||0,due=x.rent-x.advance,ache=due-p;n++;tr+=x.rent;ta+=x.advance;tp+=p;
-h+='<tr class='+(ache<=0&&due>0?'paid':'')+'><td>'+n+'</td><td>'+x.date+'</td><td>'+x.party+'</td><td><b>'+x.vehicle+'</b>'+(x.mobile?'<br><span class=mob>'+x.mobile+'</span>':'')+'</td><td><b>'+x.rent+'</b></td><td>'+x.advance+'</td><td>'+due+'</td><td><input type=number value="'+p+'" onchange="pay('+i+',this.value)"></td><td><b>'+ache+'</b></td><td><button style="background:#fee2e2;color:#000" onclick="del('+i+')">Delete</button></td></tr>'});
+let all=(x.date+' '+x.party+' '+x.vehicle+' '+(x.mobile||'')).toLowerCase();if(q&&!all.includes(q))return;
+let p=x.porishodh||0,ache=(x.baki||0)-p;n++;ta+=x.advance||0;tb+=x.baki||0;tp+=p;tc+=x.commission||0;
+h+='<tr class='+(ache<=0&&x.baki>0?'paid':'')+'><td>'+n+'</td><td>'+x.date+'</td><td>'+x.party+'</td><td><b>'+x.vehicle+'</b>'+(x.mobile?'<br><span class=mob>'+x.mobile+'</span>':'')+'</td><td>'+x.advance+'</td><td>'+x.baki+'</td><td><input type=number value="'+p+'" onchange="pay('+i+',this.value)"></td><td><b>'+ache+'</b></td><td>'+x.commission+'</td><td><button style="background:#fee2e2;color:#000" onclick="del('+i+')">Delete</button></td></tr>'});
 if(!n)h+='<tr><td colspan=10><b>No Match Found</b></td></tr>';
-h+='<tr class=mot><td colspan=4>Total '+n+' Vehicles</td><td>'+tr+'</td><td>'+ta+'</td><td>'+(tr-ta)+'</td><td>'+tp+'</td><td>'+(tr-ta-tp)+'</td><td></td></tr></table>';list.innerHTML=h;tot.innerHTML='Remaining Due: '+(tr-ta-tp)+' Tk<br><small>Total Rent: '+tr+' | Advance: '+ta+' | Due: '+(tr-ta)+' | Paid: '+tp+'</small>'}
+h+='<tr class=mot><td colspan=4>Total '+n+' Vehicles</td><td>'+ta+'</td><td>'+tb+'</td><td>'+tp+'</td><td>'+(tb-tp)+'</td><td>'+tc+'</td><td></td></tr></table>';list.innerHTML=h;tot.innerHTML='Remaining Due: '+(tb-tp)+' Tk<br><small>Total Due: '+tb+' | Paid: '+tp+' | Advance: '+ta+' | Commission: '+tc+'</small>'}
 </script></body></html>
