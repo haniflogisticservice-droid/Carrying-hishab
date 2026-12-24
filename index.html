@@ -1,208 +1,56 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
+<html lang="bn"><head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hanif Logistic Service</title>
 <style>
-*{
-box-sizing:border-box;
-}
-html,body{
-overflow-x:hidden;
-}
-body{
-font-family:Arial,sans-serif;
-margin:0;
-background:#ffffe0;
-}
-header{
-background:#008000;
-color:#ffff00;
-text-align:center;
-padding:14px;
-}
-header h2{
-margin:0;
-}
-header p{
-margin:4px 0 0;
-font-size:13px;
-}
-main{
-padding:10px;
-}
-.total{
-background:#008000;
-color:#ffff00;
-border:2px solid #ffff00;
-border-radius:8px;
-text-align:center;
-padding:10px;
-font-weight:bold;
-line-height:1.6;
-}
-label{
-display:block;
-background:#008000;
-color:#ffff00;
-padding:7px;
-border-radius:6px 6px 0 0;
-margin-top:10px;
-font-weight:bold;
-font-size:14px;
-}
-label.y{
-background:#ffff00;
-color:#008000;
-}
-input,textarea{
-width:100%;
-padding:10px;
-border:1px solid #008000;
-border-radius:0 0 6px 6px;
-font-size:15px;
-}
-textarea{
-height:130px;
-}
-button{
-width:100%;
-padding:12px;
-margin-top:10px;
-border:0;
-border-radius:6px;
-background:#008000;
-color:#ffff00;
-font-weight:bold;
-font-size:15px;
-}
-button.y{
-background:#ffff00;
-color:#008000;
-}
-button.logout{
-background:#ffe4e1;
-color:#000;
-}
-#partyBtns{
-margin-top:10px;
-}
-.pbtn{
-width:auto;
-padding:10px 14px;
-margin:3px;
-background:#fff;
-color:#008000;
-border:2px solid #008000;
-border-radius:20px;
-font-size:14px;
-}
-.pbtn.active{
-background:#008000;
-color:#ffff00;
-}
-.wrap{
-overflow-x:auto;
-margin-top:12px;
-}
-table{
-border-collapse:collapse;
-width:100%;
-background:#fff;
-font-size:13px;
-}
-th,td{
-border:1px solid #ccc;
-padding:6px;
-text-align:center;
-white-space:nowrap;
-}
-th{
-background:#008000;
-color:#ffff00;
-}
-tfoot td{
-background:#008000;
-color:#ffff00;
-font-weight:bold;
-}
-.head td{
-background:#ffff00;
-color:#006400;
-font-weight:900;
-font-size:18px;
-line-height:1.5;
-padding:14px;
-white-space:pre-line;
-}
-.veh{
-color:#0000cc;
-font-weight:bold;
-}
-.baki{
-background:#ffff00;
-color:#d60000;
-font-weight:900;
-font-size:17px;
-}
-.rem{
-background:#ffe4e1;
-color:#d60000;
-font-weight:900;
-font-size:16px;
-}
-td input{
-width:70px;
-padding:6px;
-text-align:center;
-}
-.paidbtn{
-background:#28a745;
-color:#fff;
-padding:8px 12px;
-margin:2px;
-width:auto;
-}
-.editbtn{
-background:#fd7e14;
-color:#fff;
-padding:8px 12px;
-margin:2px;
-width:auto;
-}
-.del{
-background:#dc3545;
-color:#fff;
-padding:8px 12px;
-margin:2px;
-width:auto;
-}
-.done{
-color:#28a745;
-font-weight:bold;
-}
-</style>
-</head>
-<body>
+*{box-sizing:border-box}html,body{overflow-x:hidden}
+body{font-family:Arial,sans-serif;margin:0;background:#ffffe0}
+header{background:#008000;color:#ffff00;text-align:center;padding:14px}
+header h2{margin:0}header p{margin:4px 0 0;font-size:13px}
+main{padding:10px}
+.total{background:#008000;color:#ffff00;border:2px solid #ffff00;border-radius:8px;
+text-align:center;padding:10px;font-weight:bold;line-height:1.6}
+label{display:block;background:#008000;color:#ffff00;padding:7px;border-radius:6px 6px 0 0;
+margin-top:10px;font-weight:bold;font-size:14px}
+label.y{background:#ffff00;color:#008000}
+input,textarea{width:100%;padding:10px;border:1px solid #008000;border-radius:0 0 6px 6px;font-size:15px}
+textarea{height:130px}
+button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:6px;
+background:#008000;color:#ffff00;font-weight:bold;font-size:15px}
+button.y{background:#ffff00;color:#008000}
+button.logout{background:#ffe4e1;color:#000}
+#partyBtns{margin-top:10px}
+.pbtn{width:auto;padding:10px 14px;margin:3px;background:#fff;color:#008000;
+border:2px solid #008000;border-radius:20px;font-size:14px}
+.pbtn.active{background:#008000;color:#ffff00}
+.wrap{overflow-x:auto;margin-top:12px}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
+th,td{border:1px solid #ccc;padding:6px;text-align:center;white-space:nowrap}
+th{background:#008000;color:#ffff00}
+tfoot td{background:#008000;color:#ffff00;font-weight:bold}
+.head td{background:#ffff00;color:#006400;font-weight:900;font-size:18px;
+line-height:1.5;padding:14px;white-space:pre-line}
+.veh{color:#0000cc;font-weight:bold}
+.baki{background:#ffff00;color:#d60000;font-weight:900;font-size:17px}
+.rem{background:#ffe4e1;color:#d60000;font-weight:900;font-size:16px}
+td input{width:70px;padding:6px;text-align:center}
+.paidbtn{background:#28a745;color:#fff;padding:8px 12px;margin:2px;width:auto}
+.editbtn{background:#fd7e14;color:#fff;padding:8px 12px;margin:2px;width:auto}
+.del{background:#dc3545;color:#fff;padding:8px 12px;margin:2px;width:auto}
+.done{color:#28a745;font-weight:bold}
+</style></head><body>
 
-<header>
-<h2>🚚 Hanif Logistic Service</h2>
-<p>Vehicle Account</p>
-</header>
-
+<header><h2>🚚 Hanif Logistic Service</h2><p>Vehicle Account</p></header>
 <main>
 
 <div id="loginBox">
-<label>Name</label>
-<input id="name" placeholder="Name">
-<label class="y">PIN</label>
-<input id="pin" type="password" inputmode="numeric" placeholder="PIN">
+<label>Name</label><input id="name" placeholder="Name">
+<label class="y">PIN</label><input id="pin" type="password" inputmode="numeric" placeholder="PIN">
 <button onclick="login()">Login</button>
 </div>
 
 <div id="app" style="display:none">
-
 <div class="total">
 Remaining Due: <span id="tB">0</span> Tk<br>
 Total Rent: <span id="tR">0</span> | Total Due: <span id="tD">0</span> | Paid: <span id="tP">0</span><br>
@@ -210,73 +58,35 @@ Advance: <span id="tA">0</span> | Commission: <span id="tC">0</span>
 </div>
 
 <p><b id="who"></b></p>
-
 <div id="partyBtns"></div>
 
 <label>🔍 Search (2/3 Digit)</label>
 <input id="search" placeholder="278 / 0175 / Party Name" oninput="showAll()">
 
-<label>Date</label>
-<input type="date" id="date">
-
-<label class="y">Party Name</label>
-<input id="party" placeholder="Party Name">
-
+<label>Date</label><input type="date" id="date">
+<label class="y">Party Name</label><input id="party" placeholder="Party Name">
 <label>Paste Full List (Headline + Vehicles + Mobile)</label>
 <textarea id="list" placeholder="11/12/2026 PORTLINK TO SAIHAM&#10;LOT:2200&#10;U ADV:17000&#10;S ADV:17000&#10;1.Dm ta 20-2787 48BL&#10;01754435575 M"></textarea>
 
-<label class="y">Rent (Per Vehicle)</label>
-<input type="number" id="rent" placeholder="Rent">
-
-<label>Advance (Per Vehicle)</label>
-<input type="number" id="advance">
-
-<label class="y">Due (Per Vehicle)</label>
-<input type="number" id="due" value="3500">
-
-<label>Paid (Per Vehicle)</label>
-<input type="number" id="paid">
-
-<label class="y">Commission (Per Vehicle)</label>
-<input type="number" id="commission">
+<label class="y">Rent (Per Vehicle)</label><input type="number" id="rent" placeholder="Rent">
+<label>Advance (Per Vehicle)</label><input type="number" id="advance">
+<label class="y">Due (Per Vehicle)</label><input type="number" id="due" value="3500">
+<label>Paid (Per Vehicle)</label><input type="number" id="paid">
+<label class="y">Commission (Per Vehicle)</label><input type="number" id="commission">
 
 <button onclick="addAll()">+ Add All Vehicles</button>
 <button class="y" onclick="setParty('')">Show All Parties</button>
 <button class="logout" onclick="logout()">Logout</button>
 
-<div class="wrap">
-<table>
-<thead>
-<tr>
-<th>No</th>
-<th>Date</th>
-<th>Party</th>
-<th>Vehicle No</th>
-<th>Rent</th>
-<th>Advance</th>
-<th>Due</th>
-<th>Paid</th>
-<th>Remaining Due</th>
-<th>Commission</th>
-<th>Action</th>
-</tr>
-</thead>
+<div class="wrap"><table>
+<thead><tr><th>No</th><th>Date</th><th>Party</th><th>Vehicle No</th>
+<th>Rent</th><th>Advance</th><th>Due</th><th>Paid</th><th>Remaining Due</th>
+<th>Commission</th><th>Action</th></tr></thead>
 <tbody id="tbody"></tbody>
-<tfoot>
-<tr>
-<td colspan="4" id="fCount">Total 0 Vehicles</td>
-<td id="fR">0</td>
-<td id="fA">0</td>
-<td id="fD">0</td>
-<td id="fP">0</td>
-<td id="fB">0</td>
-<td id="fC">0</td>
-<td></td>
-</tr>
-</tfoot>
-</table>
-</div>
-
+<tfoot><tr><td colspan="4" id="fCount">Total 0 Vehicles</td>
+<td id="fR">0</td><td id="fA">0</td><td id="fD">0</td>
+<td id="fP">0</td><td id="fB">0</td><td id="fC">0</td><td></td></tr></tfoot>
+</table></div>
 </div>
 </main>
 
@@ -301,145 +111,85 @@ function findHead(x){
   return x.headline||x.head||x.title||x.group||x.route||'';
 }
 D.forEach(x=>{
-  x.due=(+x.due||+x.baki||3500);
-  x.baki=x.due;
-  x.paid=+x.paid||0;
-  x.advance=+x.advance||0;
-  x.commission=+x.commission||0;
+  x.due=(+x.due||+x.baki||3500);x.baki=x.due;
+  x.paid=+x.paid||0;x.advance=+x.advance||0;x.commission=+x.commission||0;
   x.rent=+x.rent||(x.advance+x.due);
   x.headline=findHead(x);
   if(!x.headline&&x.date=='2026-12-11')
     x.headline='11/12/2026 PORTLINK TO SAIHAM\nLOT:2200\nU ADV:17000\nS ADV:17000';
 });
 save();
-function save(){
-  localStorage.setItem('hishab51',JSON.stringify(D));
-}
+function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
 function login(){
   let n=document.getElementById('name').value.trim();
   let p=document.getElementById('pin').value;
+  // Name boro-choto hater jemon likhuk, milbe
   let key=Object.keys(USERS).find(k=>k.toLowerCase()==n.toLowerCase());
   if(key&&USERS[key].pin==p){
-    me=key;
-    isAdmin=USERS[key].role=='admin';
-    localStorage.setItem('staffLogin',key);
-    start();
+    me=key;isAdmin=USERS[key].role=='admin';
+    localStorage.setItem('staffLogin',key);start();
   }else alert('Name or PIN wrong');
 }
-function logout(){
-  localStorage.removeItem('staffLogin');
-  location.reload();
-}
+function logout(){localStorage.removeItem('staffLogin');location.reload()}
 function start(){
-  loginBox.style.display='none';
-  app.style.display='block';
+  loginBox.style.display='none';app.style.display='block';
   who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff - View Only)');
-  date.value=new Date().toISOString().slice(0,10);
-  showAll();
+  date.value=new Date().toISOString().slice(0,10);showAll();
 }
-function setParty(p){
-  partyFilter=p;
-  showAll();
-}
+function setParty(p){partyFilter=p;showAll()}
 function addAll(){
   if(!party.value.trim())return alert('Party Name likho');
   let lines=list.value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
   let headline=[],vehicles=[],cur=null;
   lines.forEach(s=>{
-    if(/^\d+\s*[.)]/.test(s)){
-      cur={vehicle:s,mobile:''};
-      vehicles.push(cur);
-    }
-    else if(cur&&/^01\d/.test(s)){
-      cur.mobile=s;
-    }
-    else if(!cur){
-      headline.push(s);
-    }
-    else{
-      cur.mobile+=' '+s;
-    }
+    if(/^\d+\s*[.)]/.test(s)){cur={vehicle:s,mobile:''};vehicles.push(cur)}
+    else if(cur&&/^01\d/.test(s)){cur.mobile=s}
+    else if(!cur){headline.push(s)}
+    else{cur.mobile+=' '+s}
   });
   if(!vehicles.length)return alert('Vehicle list paoa jay nai');
-  let adv=+advance.value||0;
-  let rnt=+rent.value||0;
+  let adv=+advance.value||0,rnt=+rent.value||0;
   let du=rnt>0?(rnt-adv):(+due.value||3500);
   if(!rnt)rnt=adv+du;
   vehicles.forEach(v=>D.push({
-    date:date.value,
-    party:party.value.trim(),
-    headline:headline.join('\n'),
-    vehicle:v.vehicle,
-    mobile:v.mobile,
-    rent:rnt,
-    advance:adv,
-    due:du,
-    baki:du,
-    paid:isAdmin?(+paid.value||0):0,
-    commission:+commission.value||0
+    date:date.value,party:party.value.trim(),headline:headline.join('\n'),
+    vehicle:v.vehicle,mobile:v.mobile,rent:rnt,advance:adv,
+    due:du,baki:du,paid:isAdmin?(+paid.value||0):0,commission:+commission.value||0
   }));
-  save();
-  partyFilter=party.value.trim();
-  showAll();
+  save();partyFilter=party.value.trim();showAll();
   alert(vehicles.length+' vehicles saved: '+party.value);
 }
 function fullPaid(i){
   if(!isAdmin)return alert('Paid shudhu Admin dite parbe');
-  if(D[i].paid>=D[i].due){
-    D[i].paid=0;
-  }else{
+  if(D[i].paid>=D[i].due){D[i].paid=0}
+  else{
     if(!confirm('Paid confirm?'))return;
     D[i].paid=D[i].due;
   }
-  save();
-  showAll();
+  save();showAll();
 }
 function edit(i){
   if(!isAdmin)return alert('Edit shudhu Admin korte parbe');
   let x=D[i],v;
-  v=prompt('Rent (Vara)',x.rent);
-  if(v===null)return;
-  x.rent=+v||0;
-  v=prompt('Advance (Ogrim)',x.advance);
-  if(v===null)return;
-  x.advance=+v||0;
-  v=prompt('Due (Baki)',x.rent-x.advance);
-  if(v===null)return;
-  x.due=+v||0;
-  x.baki=x.due;
+  v=prompt('Rent (Vara)',x.rent);if(v===null)return;x.rent=+v||0;
+  v=prompt('Advance (Ogrim)',x.advance);if(v===null)return;x.advance=+v||0;
+  v=prompt('Due (Baki)',x.rent-x.advance);if(v===null)return;
+  x.due=+v||0;x.baki=x.due;
   if(!x.rent)x.rent=x.advance+x.due;
-  v=prompt('Paid',x.paid);
-  if(v===null)return;
-  x.paid=+v||0;
-  v=prompt('Commission',x.commission);
-  if(v===null)return;
-  x.commission=+v||0;
-  v=prompt('Vehicle No',x.vehicle||'');
-  if(v===null)return;
-  x.vehicle=v;
-  v=prompt('Mobile',x.mobile||'');
-  if(v===null)return;
-  x.mobile=v;
-  v=prompt('Party Name',x.party||'');
-  if(v===null)return;
-  x.party=v;
-  save();
-  showAll();
-  alert('Edit saved');
+  v=prompt('Paid',x.paid);if(v===null)return;x.paid=+v||0;
+  v=prompt('Commission',x.commission);if(v===null)return;x.commission=+v||0;
+  v=prompt('Vehicle No',x.vehicle||'');if(v===null)return;x.vehicle=v;
+  v=prompt('Mobile',x.mobile||'');if(v===null)return;x.mobile=v;
+  v=prompt('Party Name',x.party||'');if(v===null)return;x.party=v;
+  save();showAll();alert('Edit saved');
 }
 function setPaid(i,v){
   if(!isAdmin)return alert('Paid shudhu Admin dite parbe');
-  D[i].paid=+v||0;
-  save();
-  showAll();
+  D[i].paid=+v||0;save();showAll();
 }
 function del(i){
   if(!isAdmin)return alert('Delete shudhu Admin korte parbe');
-  if(confirm('Delete?')){
-    D.splice(i,1);
-    save();
-    showAll();
-  }
+  if(confirm('Delete?')){D.splice(i,1);save();showAll()}
 }
 function showAll(){
   let parties=[...new Set(D.map(x=>(x.party||'').trim()).filter(Boolean))];
@@ -455,85 +205,59 @@ function showAll(){
     if(partyFilter&&(x.party||'').trim()!=partyFilter)return;
     let text=((x.vehicle||'')+' '+(x.mobile||'')+' '+(x.party||'')).toLowerCase();
     if(q&&!text.includes(q))return;
-    no++;
-    a+=x.advance;
-    d+=x.due;
-    p+=x.paid;
-    c+=-x.commission;
-    r+=x.rent;
+    no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;r+=x.rent;
     if(x.headline&&x.headline!=lastHead){
-      h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;
-      lastHead=x.headline;
+      h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;lastHead=x.headline;
     }
-    let rem=x.due-x.paid;
-    let done=rem<=0;
-    let action='';
+    let rem=x.due-x.paid,done=rem<=0,action='';
+    // Staff er kono button nai, shudhu Admin
     if(isAdmin){
-      action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
-      action+=`<button class="editbtn" onclick="edit(${i})">Edit</button>`;
-      action+=`<button class="del" onclick="del(${i})">Delete</button>`;
+      action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>
+               <button class="editbtn" onclick="edit(${i})">Edit</button>
+               <button class="del" onclick="del(${i})">Delete</button>`;
     }
-    h+=`<tr>
-    <td>${no}</td>
-    <td>${x.date||''}</td>
-    <td>${x.party||''}</td>
+    h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td>
     <td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td>
-    <td><b>${x.rent}</b></td>
-    <td>${x.advance}</td>
+    <td><b>${x.rent}</b></td><td>${x.advance}</td>
     <td class="baki">${done?'':x.due}</td>
-    <td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':(isAdmin?'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">':'0')}</td>
-    <td class="rem">${rem}</td>
-    <td class="rem">${x.commission?'-'+x.commission:0}</td>
-    <td>${action}</td>
-    </tr>`;
+    <td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':
+      (isAdmin?'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">':'0')}</td>
+    <td class="rem">${done?0:rem}</td><td>${x.commission}</td>
+    <td>${action}</td></tr>`;
   });
   tbody.innerHTML=h;
-  tR.textContent=r;
-  tA.textContent=a;
-  tD.textContent=d;
-  tP.textContent=p;
-  tB.textContent=d-p;
-  tC.textContent=c;
+  tR.textContent=r;tA.textContent=a;tD.textContent=d;tP.textContent=p;
+  tB.textContent=d-p;tC.textContent=c;
   fCount.textContent='Total '+no+' Vehicles';
-  fR.textContent=r;
-  fA.textContent=a;
-  fD.textContent=d;
-  fP.textContent=p;
-  fB.textContent=d-p;
-  fC.textContent=c;
+  fR.textContent=r;fA.textContent=a;fD.textContent=d;
+  fP.textContent=p;fB.textContent=d-p;fC.textContent=c;
 }
 if(USERS[me])start();
-</script>
-
+</script></body></html>
 <script>
 const FB2="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/carrying_backup.json";
 let upTimer2;
 function upload2(){
  clearTimeout(upTimer2);
  upTimer2=setTimeout(()=>{
-  let dump={t:Date.now(),data:Object()};
+  let dump={t:Date.now(),data:{}};
   for(let i=0;i<localStorage.length;i++){
    let k=localStorage.key(i);
-   if(k!=="fb_time"&&k!=="fb_time_carry")dump.data[k]=localStorage.getItem(k);
+   if(k!=="fb_time"&&k!=="fb_time_carry") dump.data[k]=localStorage.getItem(k);
   }
   localStorage.setItem("fb_time_carry",dump.t);
   fetch(FB2,{method:"PUT",body:JSON.stringify(dump)});
  },800);
 }
 const oldSet2=localStorage.setItem.bind(localStorage);
-localStorage.setItem=(k,v)=>{
- oldSet2(k,v);
- if(k!=="fb_time"&&k!=="fb_time_carry")upload2();
-};
+localStorage.setItem=(k,v)=>{oldSet2(k,v); if(k!=="fb_time"&&k!=="fb_time_carry") upload2();};
 (async()=>{
  try{
-  let r=await fetch(FB2);
-  let cloud=await r.json();
+  let r=await fetch(FB2); let cloud=await r.json();
   let myTime=+localStorage.getItem("fb_time_carry")||0;
-  if(!cloud){
-   upload2();
-  }else if(cloud.t>myTime){
-   for(let k in cloud.data)oldSet2(k,cloud.data[k]);
+  if(!cloud){ upload2(); }
+  else if(cloud.t>myTime){
+   for(let k in cloud.data) oldSet2(k,cloud.data[k]);
    oldSet2("fb_time_carry",cloud.t);
    location.reload();
   }
@@ -541,22 +265,16 @@ localStorage.setItem=(k,v)=>{
 })();
 setInterval(upload2,15000);
 </script>
-
 <div id="syncBadge" style="position:fixed;bottom:12px;right:12px;background:#16a34a;color:#fff;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:bold;z-index:99999;box-shadow:0 2px 8px rgba(0,0,0,.3)">⏳ Sync...</div>
-
 <script>
 async function checkSync(){
  try{
   let r=await fetch("https://amar-hisab-ebbea-default-rtdb.firebaseio.com/carrying_backup.json");
-  if(r.ok)document.getElementById("syncBadge").textContent="✓ Sync OK";
+  if(r.ok) document.getElementById("syncBadge").textContent="✓ Sync OK";
  }catch(e){
   document.getElementById("syncBadge").textContent="✗ Offline";
   document.getElementById("syncBadge").style.background="#dc2626";
  }
 }
-checkSync();
-setInterval(checkSync,5000);
+checkSync(); setInterval(checkSync,5000);
 </script>
-
-</body>
-</html>
