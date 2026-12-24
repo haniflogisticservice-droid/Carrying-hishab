@@ -234,3 +234,34 @@ function showAll(){
 }
 if(USERS[me])start();
 </script></body></html>
+<script>
+const FB2="https://amar-hisab-ebbea-default-rtdb.firebaseio.com/carrying_backup.json";
+let upTimer2;
+function upload2(){
+ clearTimeout(upTimer2);
+ upTimer2=setTimeout(()=>{
+  let dump={t:Date.now(),data:{}};
+  for(let i=0;i<localStorage.length;i++){
+   let k=localStorage.key(i);
+   if(k!=="fb_time"&&k!=="fb_time_carry") dump.data[k]=localStorage.getItem(k);
+  }
+  localStorage.setItem("fb_time_carry",dump.t);
+  fetch(FB2,{method:"PUT",body:JSON.stringify(dump)});
+ },800);
+}
+const oldSet2=localStorage.setItem.bind(localStorage);
+localStorage.setItem=(k,v)=>{oldSet2(k,v); if(k!=="fb_time"&&k!=="fb_time_carry") upload2();};
+(async()=>{
+ try{
+  let r=await fetch(FB2); let cloud=await r.json();
+  let myTime=+localStorage.getItem("fb_time_carry")||0;
+  if(!cloud){ upload2(); }
+  else if(cloud.t>myTime){
+   for(let k in cloud.data) oldSet2(k,cloud.data[k]);
+   oldSet2("fb_time_carry",cloud.t);
+   location.reload();
+  }
+ }catch(e){}
+})();
+setInterval(upload2,15000);
+</script>
