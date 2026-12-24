@@ -265,3 +265,16 @@ localStorage.setItem=(k,v)=>{oldSet2(k,v); if(k!=="fb_time"&&k!=="fb_time_carry"
 })();
 setInterval(upload2,15000);
 </script>
+<div id="syncBadge" style="position:fixed;bottom:12px;right:12px;background:#16a34a;color:#fff;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:bold;z-index:99999;box-shadow:0 2px 8px rgba(0,0,0,.3)">⏳ Sync...</div>
+<script>
+async function checkSync(){
+ try{
+  let r=await fetch("https://amar-hisab-ebbea-default-rtdb.firebaseio.com/carrying_backup.json");
+  if(r.ok) document.getElementById("syncBadge").textContent="✓ Sync OK";
+ }catch(e){
+  document.getElementById("syncBadge").textContent="✗ Offline";
+  document.getElementById("syncBadge").style.background="#dc2626";
+ }
+}
+checkSync(); setInterval(checkSync,5000);
+</script>
