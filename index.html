@@ -171,7 +171,10 @@ function setExcess(i,v){
   save();showAll();
 }
 function fullPaid(i){
-  if(D[i].paid>=D[i].due){D[i].paid=0;D[i].paidBy='';}
+  if(D[i].paid>=D[i].due){
+    if(!isAdmin)return alert('Undo shudhu Admin korte parbe');
+    D[i].paid=0;D[i].paidBy='';
+  }
   else{if(!confirm('Paid confirm?'))return;D[i].paid=D[i].due;D[i].paidBy=me;}
   save();showAll();
 }
@@ -189,7 +192,9 @@ function edit(i){
   save();showAll();alert('Edit saved');
 }
 function setPaid(i,v){
-  D[i].paid=+v||0;
+  let amt=+v||0;
+  if(!isAdmin&&amt<D[i].paid)return alert('Undo shudhu Admin korte parbe');
+  D[i].paid=amt;
   D[i].paidBy=D[i].paid>0?me:'';
   save();showAll();
 }
@@ -215,7 +220,9 @@ function showAll(){
       h+=`<tr class="head"><td colspan="13">${x.headline}</td></tr>`;lastHead=x.headline;
     }
     let rem=x.due-x.paid,done=rem<=0,action='';
-    action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
+    if(!done||isAdmin){
+      action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
+    }
     if(isAdmin){
       action+=`<button class="editbtn" onclick="edit(${i})">Edit</button><button class="del" onclick="del(${i})">Delete</button>`;
     }
