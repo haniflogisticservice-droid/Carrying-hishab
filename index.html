@@ -43,10 +43,13 @@ th,td{border:1px solid #ccc;padding:6px;text-align:center;white-space:nowrap;fon
 th{background:#008000;color:#ffff00}
 tfoot td{background:#008000;color:#ffff00;font-weight:900}
 .head td{background:linear-gradient(135deg,#00A651,#005C2E) !important;color:#FFFF00 !important;font-weight:900;font-size:18px;line-height:1.5;padding:14px;white-space:pre-line;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.head td.headBoxCell{text-align:center;vertical-align:middle;white-space:nowrap;font-size:13px}
+.headBox{width:34px;height:34px;accent-color:#dc3545}
 .veh{color:#0000cc;font-weight:900}
 .partyName{font-weight:900}
 .baki{background:#ffff00;color:#d60000;font-weight:900;font-size:17px}
 td input{width:70px;padding:6px;text-align:center;font-weight:900}
+td input.headBox{width:34px}
 .paidbtn{background:#28a745;color:#fff;padding:8px 12px;margin:2px;width:auto}
 .editbtn{background:#fd7e14;color:#fff;padding:8px 12px;margin:2px;width:auto}
 .del{background:#dc3545;color:#fff;padding:8px 12px;margin:2px;width:auto}
@@ -167,6 +170,19 @@ function updatePartyList(){
   let parties=[...new Set([...D.map(x=>(x.party||'').trim()),...P.map(x=>(x.party||'').trim())].filter(Boolean))];
   partyList.innerHTML=parties.map(p=>'<option value="'+p+'">').join('');
   return parties;
+}
+function selectAllDelete(box){
+  if(!isRassel){box.checked=false;return alert('Shudhu Md Rassel parbe');}
+  if(!box.checked)return;
+  let batch=box.dataset.batch;
+  let idx=[];
+  D.forEach((x,i)=>{if(String(x.batch)==String(batch))idx.push(i)});
+  if(!confirm('Select All: ei entry-r '+idx.length+' ta gari ekshathe delete hobe. Sure?')){
+    box.checked=false;return;
+  }
+  idx.sort((a,b)=>b-a).forEach(i=>D.splice(i,1));
+  save();showAll();
+  alert(idx.length+' ta Delete hoise');
 }
 function setProfitParty(p){
   profitPartyFilter=(profitPartyFilter==p?'':p);
@@ -411,7 +427,7 @@ function showAll(){
     pb+=`<button class="pbtn ${partyFilter==p?'active':''}" onclick="setParty('${p.replace(/'/g,"\\'")}')"><b>${p}</b></button>`;
   });
   partyBtns.innerHTML=pb;
-  let a=0,d=0,p=0,c=0,e=0,r=0,h='',lastHead=null,no=0;
+  let a=0,d=0,p=0,c=0,e=0,r=0,h='',lastBatch=null,no=0;
   D.forEach((x,i)=>{
     let rem=x.due-x.paid;
     let inMonth=(x.date||'').slice(0,7)==m||rem>0||(x.paidDate||'').slice(0,7)==m;
@@ -420,8 +436,13 @@ function showAll(){
     let text=((x.vehicle||'')+' '+(x.mobile||'')+' '+(x.party||'')).toLowerCase();
     if(q&&!text.includes(q))return;
     no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;e+=(+x.excessCom||0);r+=x.rent;
-    if(x.headline&&x.headline!=lastHead){
-      h+=`<tr class="head"><td colspan="11"><b>${x.headline}</b></td></tr>`;lastHead=x.headline;
+    if(String(x.batch)!=String(lastBatch)){
+      if(isRassel){
+        h+=`<tr class="head"><td colspan="10"><b>${x.headline||fmtDate(x.date)+' - '+x.party}</b></td><td class="headBoxCell"><b>Select All</b><br><input type="checkbox" class="headBox" data-batch="${x.batch}" onchange="selectAllDelete(this)"></td></tr>`;
+      }else{
+        h+=`<tr class="head"><td colspan="11"><b>${x.headline||fmtDate(x.date)+' - '+x.party}</b></td></tr>`;
+      }
+      lastBatch=x.batch;
     }
     let done=rem<=0,action='';
     if(!done||isAdmin)action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
