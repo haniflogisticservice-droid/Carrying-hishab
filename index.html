@@ -5,51 +5,52 @@
 <title>Hanif Logistic Service</title>
 <style>
 *{box-sizing:border-box}html,body{overflow-x:hidden}
-body{font-family:Arial,sans-serif;margin:0;background:#ffffe0}
+body{font-family:Arial,sans-serif;margin:0;background:#ffffe0;font-weight:bold}
 header{background:#008000;color:#ffff00;text-align:center;padding:14px}
 header h2{margin:0}header p{margin:4px 0 0;font-size:13px}
 main{padding:10px}
-.total{background:#008000;color:#ffff00;border:2px solid #ffff00;border-radius:8px;text-align:center;padding:10px;font-weight:bold;line-height:1.6}
+.total{background:#008000;color:#ffff00;border:2px solid #ffff00;border-radius:8px;text-align:center;padding:10px;font-weight:900;line-height:1.6}
 .today{background:linear-gradient(135deg,#FF8FA3,#FF3355,#FF6B81);background-size:200% 200%;color:#FFFFFF;border:2px solid #FF3355;border-radius:8px;text-align:center;padding:10px;font-weight:900;line-height:1.7;margin-top:8px;font-size:16px;text-shadow:0 1px 3px rgba(0,0,0,.4);box-shadow:0 0 15px rgba(255,51,85,.8);animation:shine 1.5s ease-in-out infinite alternate}
 @keyframes shine{from{background-position:0% 50%;box-shadow:0 0 8px rgba(255,51,85,.6)}to{background-position:100% 50%;box-shadow:0 0 22px rgba(255,51,85,1)}}
-.today small{font-weight:bold;font-size:14px}
+.today small{font-weight:900;font-size:14px}
 .month{background:#fff;color:#d60000;border:2px solid #d60000;border-radius:8px;text-align:center;padding:8px;font-weight:900;margin-top:8px;line-height:1.6}
-.profitBox{background:#fff;border:2px solid #008000;border-radius:8px;padding:10px;margin-top:8px}
+.profitBox{background:#fff;border:2px solid #008000;border-radius:8px;padding:10px;margin-top:8px;font-weight:bold}
 .profitBox h3{margin:0;text-align:center;color:#006400}
 .profitTotal{text-align:center;font-weight:900;font-size:18px;color:#006400;margin:10px 0 2px;line-height:1.6}
-.profitItem{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ccc;padding:7px 2px;font-size:13px;line-height:1.5}
+.profitItem{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ccc;padding:7px 2px;font-size:13px;line-height:1.5;font-weight:bold}
 .profitItem button{width:auto;padding:6px 10px;margin:2px;background:#dc3545;color:#fff}
 .profitItem button.editProfitBtn{background:#fd7e14}
-.partyBalance{background:#ffffe0;border:1px solid #008000;border-radius:6px;padding:8px;margin-top:8px;line-height:1.7;font-size:13px;display:none;max-height:300px;overflow-y:auto}
+.partyBalance{background:#ffffe0;border:1px solid #008000;border-radius:6px;padding:8px;margin-top:8px;line-height:1.7;font-size:13px;display:none;max-height:300px;overflow-y:auto;font-weight:bold}
 #profitPartyBtns{margin-top:8px;display:flex;overflow-x:auto;padding-bottom:4px}
-.ppbtn{width:auto;white-space:nowrap;padding:8px 12px;margin:3px;background:#fff;color:#008000;border:2px solid #008000;border-radius:20px;font-size:13px}
+.ppbtn{width:auto;white-space:nowrap;padding:8px 12px;margin:3px;background:#fff;color:#008000;border:2px solid #008000;border-radius:20px;font-size:13px;font-weight:900}
 .ppbtn.active{background:#008000;color:#ffff00}
 .profitGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .profitGrid label{margin-top:8px;font-size:11px;padding:6px 2px;text-align:center;white-space:nowrap}
 .profitGrid input{padding:9px 3px;font-size:12px}
-label{display:block;background:#008000;color:#ffff00;padding:7px;border-radius:6px 6px 0 0;margin-top:10px;font-weight:bold;font-size:14px}
+label{display:block;background:#008000;color:#ffff00;padding:7px;border-radius:6px 6px 0 0;margin-top:10px;font-weight:900;font-size:14px}
 label.y{background:#ffff00;color:#008000}
-input,textarea{width:100%;padding:10px;border:1px solid #008000;border-radius:0 0 6px 6px;font-size:15px}
+input,textarea{width:100%;padding:10px;border:1px solid #008000;border-radius:0 0 6px 6px;font-size:15px;font-weight:900}
 textarea{height:130px}
-button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:6px;background:#008000;color:#ffff00;font-weight:bold;font-size:15px}
+button{width:100%;padding:12px;margin-top:10px;border:0;border-radius:6px;background:#008000;color:#ffff00;font-weight:900;font-size:15px}
 button.y{background:#ffff00;color:#008000}
 button.logout{background:#ffe4e1;color:#000}
 #partyBtns{margin-top:10px}
-.pbtn{width:auto;padding:10px 14px;margin:3px;background:#fff;color:#008000;border:2px solid #008000;border-radius:20px;font-size:14px}
+.pbtn{width:auto;padding:10px 14px;margin:3px;background:#fff;color:#008000;border:2px solid #008000;border-radius:20px;font-size:14px;font-weight:900}
 .pbtn.active{background:#008000;color:#ffff00}
 .wrap{overflow-x:auto;margin-top:12px}
-table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
-th,td{border:1px solid #ccc;padding:6px;text-align:center;white-space:nowrap}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:13px;font-weight:bold}
+th,td{border:1px solid #ccc;padding:6px;text-align:center;white-space:nowrap;font-weight:900}
 th{background:#008000;color:#ffff00}
-tfoot td{background:#008000;color:#ffff00;font-weight:bold}
+tfoot td{background:#008000;color:#ffff00;font-weight:900}
 .head td{background:linear-gradient(135deg,#00A651,#005C2E) !important;color:#FFFF00 !important;font-weight:900;font-size:18px;line-height:1.5;padding:14px;white-space:pre-line;text-shadow:0 1px 3px rgba(0,0,0,.5)}
-.veh{color:#0000cc;font-weight:bold}
+.veh{color:#0000cc;font-weight:900}
+.partyName{font-weight:900}
 .baki{background:#ffff00;color:#d60000;font-weight:900;font-size:17px}
-td input{width:70px;padding:6px;text-align:center}
+td input{width:70px;padding:6px;text-align:center;font-weight:900}
 .paidbtn{background:#28a745;color:#fff;padding:8px 12px;margin:2px;width:auto}
 .editbtn{background:#fd7e14;color:#fff;padding:8px 12px;margin:2px;width:auto}
 .del{background:#dc3545;color:#fff;padding:8px 12px;margin:2px;width:auto}
-.done{color:#28a745;font-weight:bold}
+.done{color:#28a745;font-weight:900}
 </style></head><body>
 <header><h2>🚚 Hanif Logistic Service</h2><p>Vehicle Account</p></header>
 <main>
@@ -217,14 +218,14 @@ function showProfitPosts(openBox){
   });
   let showParties=parties.filter(p=>!q||p.toLowerCase().includes(q));
   profitPartyBtns.innerHTML=showParties.map(p=>{
-    return '<button class="ppbtn '+(profitPartyFilter==p?'active':'')+'" onclick="setProfitParty(\''+p.replace(/'/g,"\\'")+'\')">'+p+'<br>'+(partyProfitMap[p]||0)+' Tk</button>';
+    return '<button class="ppbtn '+(profitPartyFilter==p?'active':'')+'" onclick="setProfitParty(\''+p.replace(/'/g,"\\'")+'\')"><b>'+p+'</b><br><b>'+(partyProfitMap[p]||0)+' Tk</b></button>';
   }).join('');
   if(profitBoxOpen){
     let bh='<b>'+monthName(m)+' Party Wise Profit</b><br>';
-    showParties.forEach(p=>{bh+=p+': '+(partyProfitMap[p]||0)+' Tk<br>'});
+    showParties.forEach(p=>{bh+='<b>'+p+': '+(partyProfitMap[p]||0)+' Tk</b><br>'});
     bh+='<br><b>All Party Income Amount</b><br>';
-    showParties.forEach(p=>{bh+=p+': Income '+(partyIncomeMap[p]||0)+' Tk<br>'});
-    bh+='Total Income: '+totalIncome+' Tk<br>';
+    showParties.forEach(p=>{bh+='<b>'+p+': Income '+(partyIncomeMap[p]||0)+' Tk</b><br>'});
+    bh+='<b>Total Income: '+totalIncome+' Tk</b><br>';
     bh+='<br><b>'+monthName(m)+' Profit Details</b><br>';
     let batchMap={};
     D.forEach(x=>{
@@ -236,12 +237,12 @@ function showProfitPosts(openBox){
     });
     let hasDetail=false;
     Object.values(batchMap).forEach(b=>{
-      if(b.profit!==0||b.income!==0){hasDetail=true;bh+=fmtDate(b.date)+' - '+b.party+' - '+b.count+' Vehicles<br>Income '+b.income+' - Expense '+b.expense+' = Profit <b>'+b.profit+' Tk</b><br>';}
+      if(b.profit!==0||b.income!==0){hasDetail=true;bh+='<b>'+fmtDate(b.date)+' - '+b.party+' - '+b.count+' Vehicles<br>Income '+b.income+' - Expense '+b.expense+' = Profit '+b.profit+' Tk</b><br>';}
     });
     P.forEach(x=>{
       if((x.date||'').slice(0,7)==m&&(!profitPartyFilter||(x.party||'').trim()==profitPartyFilter)){
         hasDetail=true;
-        bh+=fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = Profit <b>'+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'<br>';
+        bh+='<b>'+fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = Profit '+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'<br>';
       }
     });
     if(!hasDetail)bh+='No Profit Details<br>';
@@ -254,12 +255,12 @@ function showProfitPosts(openBox){
     P.slice().reverse().forEach((x,ri)=>{
       let i=P.length-1-ri;
       if((x.party||'').trim()==profitPartyFilter&&(x.date||'').slice(0,7)==m){
-        h+='<div class="profitItem"><span>'+fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = <b>'+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'</span><span><button class="editProfitBtn" onclick="editProfit('+i+')">Edit</button><button onclick="delProfit('+i+')">Delete</button></span></div>';
+        h+='<div class="profitItem"><span><b>'+fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = '+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'</span><span><button class="editProfitBtn" onclick="editProfit('+i+')">Edit</button><button onclick="delProfit('+i+')">Delete</button></span></div>';
       }
     });
   }
   profitList.innerHTML=h;
-  profitMonthTotal.innerHTML='Total Profit: '+total+' Tk';
+  profitMonthTotal.innerHTML='<b>Total Profit: '+total+' Tk</b>';
 }
 function login(){
   let n=document.getElementById('name').value.trim();
@@ -361,11 +362,11 @@ function showTodayPaid(){
     }
   });
   let t=todayStr(),today=map[t]||{count:0,total:0};
-  let h='Today Paid ('+fmtDate(t)+'): '+today.count+' = '+today.total+' Tk';
+  let h='<b>Today Paid ('+fmtDate(t)+'): '+today.count+' = '+today.total+' Tk</b>';
   let keys=Object.keys(map).sort().reverse();
   if(keys.length){
     h+='<br><small>';
-    keys.forEach(k=>{h+=fmtDate(k)+': '+map[k].count+' = '+map[k].total+' Tk<br>'});
+    keys.forEach(k=>{h+='<b>'+fmtDate(k)+': '+map[k].count+' = '+map[k].total+' Tk</b><br>'});
     h+='</small>';
   }
   todayPaid.innerHTML=h;
@@ -385,24 +386,24 @@ function showAll(){
   });
   motDue.textContent=totalRem;
   let carryKeys=Object.keys(carryMap).sort().reverse();
-  let carryHtml='',monthHtml='📅 '+monthName(m)+' '+m.slice(0,4);
+  let carryHtml='',monthHtml='📅 <b>'+monthName(m)+' '+m.slice(0,4)+'</b>';
   if(carryKeys.length){
     carryKeys.forEach(k=>{
-      carryHtml+=monthName(k)+' Due: '+carryMap[k].count+' = '+carryMap[k].total+' Tk<br>';
-      monthHtml+='<br>'+monthName(k)+' Due: '+carryMap[k].count+' = '+carryMap[k].total+' Tk';
+      carryHtml+='<b>'+monthName(k)+' Due: '+carryMap[k].count+' = '+carryMap[k].total+' Tk</b><br>';
+      monthHtml+='<br><b>'+monthName(k)+' Due: '+carryMap[k].count+' = '+carryMap[k].total+' Tk</b>';
     });
   }else{
     let prev=new Date();prev.setMonth(prev.getMonth()-1);
     let prevName=prev.toLocaleDateString('en-GB',{month:'long'});
-    carryHtml+=prevName+' Due: 0 = 0 Tk<br>';
-    monthHtml+='<br>'+prevName+' Due: 0 = 0 Tk';
+    carryHtml+='<b>'+prevName+' Due: 0 = 0 Tk</b><br>';
+    monthHtml+='<br><b>'+prevName+' Due: 0 = 0 Tk</b>';
   }
   carryLines.innerHTML=carryHtml;
   monthBox.innerHTML=monthHtml;
   let parties=[...new Set(D.map(x=>(x.party||'').trim()).filter(Boolean))];
-  let pb=`<button class="pbtn ${partyFilter==''?'active':''}" onclick="setParty('')">All Parties</button>`;
+  let pb=`<button class="pbtn ${partyFilter==''?'active':''}" onclick="setParty('')"><b>All Parties</b></button>`;
   parties.forEach(p=>{
-    pb+=`<button class="pbtn ${partyFilter==p?'active':''}" onclick="setParty('${p.replace(/'/g,"\\'")}')">${p}</button>`;
+    pb+=`<button class="pbtn ${partyFilter==p?'active':''}" onclick="setParty('${p.replace(/'/g,"\\'")}')"><b>${p}</b></button>`;
   });
   partyBtns.innerHTML=pb;
   let a=0,d=0,p=0,c=0,e=0,r=0,h='',lastHead=null,no=0;
@@ -415,18 +416,18 @@ function showAll(){
     if(q&&!text.includes(q))return;
     no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;e+=(+x.excessCom||0);r+=x.rent;
     if(x.headline&&x.headline!=lastHead){
-      h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;lastHead=x.headline;
+      h+=`<tr class="head"><td colspan="11"><b>${x.headline}</b></td></tr>`;lastHead=x.headline;
     }
     let done=rem<=0,action='';
     if(!done||isAdmin)action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
     if(isAdmin)action+=`<button class="editbtn" onclick="edit(${i})">Edit</button><button class="del" onclick="del(${i})">Delete</button>`;
-    let commCell=isRassel?'<input type="number" value="'+x.commission+'" onchange="setCommission('+i+',this.value)">':x.commission;
-    h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td><td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td><td><b>${x.rent}</b></td><td>${x.advance}</td><td class="baki">${done?'<span class="done">✔ '+(x.paidBy||'Paid')+'</span>':x.due}</td><td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">'}</td><td class="commCol">${commCell}</td><td class="commCol">${x.commission-(x.excessCom||0)}</td><td>${action}</td></tr>`;
+    let commCell=isRassel?'<input type="number" value="'+x.commission+'" onchange="setCommission('+i+',this.value)">':'<b>'+x.commission+'</b>';
+    h+=`<tr><td><b>${no}</b></td><td><b>${x.date||''}</b></td><td class="partyName"><b>${x.party||''}</b></td><td><span class="veh"><b>${x.vehicle||''}</b></span><br><b>${x.mobile||''}</b></td><td><b>${x.rent}</b></td><td><b>${x.advance}</b></td><td class="baki">${done?'<span class="done"><b>✔ '+(x.paidBy||'Paid')+'</b></span>':'<b>'+x.due+'</b>'}</td><td>${done?'<span class="done"><b>✔ Paid '+x.paid+'</b></span>':'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">'}</td><td class="commCol">${commCell}</td><td class="commCol"><b>${x.commission-(x.excessCom||0)}</b></td><td>${action}</td></tr>`;
   });
   tbody.innerHTML=h;
   tR.textContent=r;tA.textContent=a;tD.textContent=d;tP.textContent=p;
   tC.textContent=c;tProfit.textContent=c-e;
-  fCount.textContent='Total '+no+' Vehicles';
+  fCount.innerHTML='<b>Total '+no+' Vehicles</b>';
   fR.textContent=r;fA.textContent=a;fD.textContent=d;
   fP.textContent=p;fC.textContent=c;fProfit.textContent=c-e;
 }
