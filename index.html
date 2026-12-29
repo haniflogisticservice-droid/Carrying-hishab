@@ -10,6 +10,14 @@ header{background:#008000;color:#ffff00;text-align:center;padding:14px}
 header h2{margin:0}header p{margin:4px 0 0;font-size:13px}
 main{padding:10px}
 .total{background:#008000;color:#ffff00;border:2px solid #ffff00;border-radius:8px;text-align:center;padding:10px;font-weight:bold;line-height:1.6}
+.today{background:#ffff00;color:#006400;border:2px solid #008000;border-radius:8px;text-align:center;padding:10px;font-weight:900;line-height:1.7;margin-top:8px;font-size:16px}
+.today small{font-weight:bold;font-size:14px}
+.month{background:#fff;color:#d60000;border:2px solid #d60000;border-radius:8px;text-align:center;padding:8px;font-weight:900;margin-top:8px;line-height:1.6}
+.profitBox{background:#fff;border:2px solid #008000;border-radius:8px;padding:10px;margin-top:8px}
+.profitBox h3{margin:0;text-align:center;color:#006400}
+.profitTotal{text-align:center;font-weight:900;font-size:18px;color:#006400;margin:8px 0}
+.profitItem{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ccc;padding:7px 2px;font-size:14px}
+.profitItem button{width:auto;padding:6px 10px;margin:0;background:#dc3545;color:#fff}
 label{display:block;background:#008000;color:#ffff00;padding:7px;border-radius:6px 6px 0 0;margin-top:10px;font-weight:bold;font-size:14px}
 label.y{background:#ffff00;color:#008000}
 input,textarea{width:100%;padding:10px;border:1px solid #008000;border-radius:0 0 6px 6px;font-size:15px}
@@ -44,9 +52,21 @@ td input{width:70px;padding:6px;text-align:center}
 </div>
 <div id="app" style="display:none">
 <div class="total">
+Mot Remaining Due (Ager Mash + Ei Mash): <span id="motDue">0</span> Tk<br>
+<span id="carryLines"></span>
 Remaining Due: <span id="tB">0</span> Tk<br>
 Total Rent: <span id="tR">0</span> | Total Due: <span id="tD">0</span> | Paid: <span id="tP">0</span><br>
 Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id="tC">0</span> | Excess Com: <span id="tE">0</span> | Total Profit: <span id="tProfit">0</span></span>
+</div>
+<div class="month" id="monthBox"></div>
+<div class="today" id="todayPaid">Today Paid: 0 ta = 0 Tk</div>
+<div class="profitBox" id="profitBox" style="display:none">
+<h3>💰 Profit Posting (Only Md Rassel)</h3>
+<div class="profitTotal">Total Posted Profit: <span id="profitTotal">0</span> Tk</div>
+<label>Profit Amount</label><input type="number" id="profitAmt" placeholder="Profit Amount">
+<label class="y">Note (Optional)</label><input id="profitNote" placeholder="Note">
+<button onclick="addProfit()">+ Profit Posting</button>
+<div id="profitList"></div>
 </div>
 <p><b id="who"></b></p>
 <div id="partyBtns"></div>
@@ -85,6 +105,18 @@ let isAdmin=USERS[me]&&USERS[me].role=='admin';
 let isRassel=me=='Md Rassel';
 let partyFilter='';
 let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
+let P=JSON.parse(localStorage.getItem('profitPosts')||'[]');
+function todayStr(){return new Date().toLocaleDateString('en-CA')}
+function thisMonth(){return todayStr().slice(0,7)}
+function monthName(ym){
+  if(!ym)return 'Ager Mash';
+  let p=ym.split('-');
+  return new Date(+p[0],+p[1]-1,1).toLocaleDateString('en-GB',{month:'long'});
+}
+function fmtDate(s){
+  if(!s)return 'Ager Paid';
+  let p=s.split('-');return p[2]+'/'+p[1]+'/'+p[0];
+}
 function calcDue(){
   let r=+rent.value||0,a=+advance.value||0;
   due.value=(rent.value===''&&advance.value==='')?'':(r-a);
@@ -99,7 +131,7 @@ function findHead(x){
 D.forEach(x=>{
   x.due=(+x.due||+x.baki||3500);x.baki=x.due;
   x.paid=+x.paid||0;x.advance=+x.advance||0;x.commission=+x.commission||0;x.excessCom=+x.excessCom||0;
-  x.paidBy=x.paidBy||'';
+  x.paidBy=x.paidBy||'';x.paidDate=x.paidDate||'';
   x.rent=+x.rent||(x.advance+x.due);
   x.headline=findHead(x);
   if(!x.headline&&x.date=='2026-12-11')x.headline='11/12/2026 PORTLINK TO SAIHAM\nLOT:2200\nU ADV:17000\nS ADV:17000';
@@ -107,6 +139,30 @@ D.forEach(x=>{
 });
 save();
 function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
+function saveProfit(){localStorage.setItem('profitPosts',JSON.stringify(P))}
+function addProfit(){
+  if(!isRassel)return;
+  let amt=+profitAmt.value||0;
+  if(!amt)return alert('Profit Amount likho');
+  P.push({date:todayStr(),amount:amt,note:profitNote.value.trim()});
+  saveProfit();profitAmt.value='';profitNote.value='';showProfitPosts();
+  alert('Profit posting saved: '+amt+' Tk');
+}
+function delProfit(i){
+  if(!isRassel)return;
+  if(confirm('Delete profit posting?')){P.splice(i,1);saveProfit();showProfitPosts();}
+}
+function showProfitPosts(){
+  if(!isRassel){profitBox.style.display='none';return;}
+  profitBox.style.display='block';
+  let h='';
+  P.slice().reverse().forEach((x,ri)=>{
+    let i=P.length-1-ri;
+    h+='<div class="profitItem"><span>'+fmtDate(x.date)+' - <b>'+x.amount+' Tk</b>'+(x.note?' ('+x.note+')':'')+'</span><button onclick="delProfit('+i+')">Delete</button></div>';
+  });
+  profitTotal.textContent=P.reduce((s,x)=>s+(+x.amount||0),0);
+  profitList.innerHTML=h||'<p style="text-align:center">No profit posting yet</p>';
+}
 function login(){
   let n=document.getElementById('name').value.trim();
   let p=document.getElementById('pin').value;
@@ -125,11 +181,12 @@ function hideProfit(){
   commLabel.style.display='none';commission.style.display='none';
   excessLabel.style.display='none';excessCom.style.display='none';
   commTotalWrap.style.display='none';
+  profitBox.style.display='none';
 }
 function start(){
   loginBox.style.display='none';app.style.display='block';
   who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Office)');
-  date.value=new Date().toISOString().slice(0,10);
+  date.value=todayStr();
   calcDue();hideProfit();showAll();
 }
 function setParty(p){partyFilter=p;showAll()}
@@ -151,7 +208,7 @@ function addAll(){
   vehicles.forEach(v=>D.push({
     batch:batch,date:date.value,party:party.value.trim(),headline:headline.join('\n'),
     vehicle:v.vehicle,mobile:v.mobile,rent:rnt,advance:adv,
-    due:du,baki:du,paid:pd,paidBy:pd>0?me:'',
+    due:du,baki:du,paid:pd,paidBy:pd>0?me:'',paidDate:pd>0?todayStr():'',
     commission:isRassel?(+commission.value||0):0,
     excessCom:isRassel?(+excessCom.value||0):0
   }));
@@ -173,9 +230,9 @@ function setExcess(i,v){
 function fullPaid(i){
   if(D[i].paid>=D[i].due){
     if(!isAdmin)return alert('Undo shudhu Admin korte parbe');
-    D[i].paid=0;D[i].paidBy='';
+    D[i].paid=0;D[i].paidBy='';D[i].paidDate='';
   }
-  else{if(!confirm('Paid confirm?'))return;D[i].paid=D[i].due;D[i].paidBy=me;}
+  else{if(!confirm('Paid confirm?'))return;D[i].paid=D[i].due;D[i].paidBy=me;D[i].paidDate=todayStr();}
   save();showAll();
 }
 function edit(i){
@@ -185,7 +242,8 @@ function edit(i){
   v=prompt('Advance (Ogrim)',x.advance);if(v===null)return;x.advance=+v||0;
   x.due=x.rent-x.advance;x.baki=x.due;
   v=prompt('Paid',x.paid);if(v===null)return;x.paid=+v||0;
-  x.paidBy=x.paid>0?(x.paidBy||me):'';
+  if(x.paid>0){x.paidBy=x.paidBy||me;x.paidDate=x.paidDate||todayStr();}
+  else{x.paidBy='';x.paidDate='';}
   v=prompt('Vehicle No',x.vehicle||'');if(v===null)return;x.vehicle=v;
   v=prompt('Mobile',x.mobile||'');if(v===null)return;x.mobile=v;
   v=prompt('Party Name',x.party||'');if(v===null)return;x.party=v;
@@ -195,23 +253,75 @@ function setPaid(i,v){
   let amt=+v||0;
   if(!isAdmin&&amt<D[i].paid)return alert('Undo shudhu Admin korte parbe');
   D[i].paid=amt;
-  D[i].paidBy=D[i].paid>0?me:'';
+  if(amt>0){D[i].paidBy=me;D[i].paidDate=todayStr();}
+  else{D[i].paidBy='';D[i].paidDate='';}
   save();showAll();
 }
 function del(i){
   if(!isAdmin)return alert('Delete shudhu Admin korte parbe');
   if(confirm('Delete?')){D.splice(i,1);save();showAll()}
 }
+function showTodayPaid(){
+  let map={};
+  D.forEach(x=>{
+    if(x.paid>0&&(x.paidDate||'').slice(0,7)==thisMonth()){
+      let k=x.paidDate;
+      if(!map[k])map[k]={count:0,total:0};
+      map[k].count++;map[k].total+=x.paid;
+    }
+  });
+  let t=todayStr(),today=map[t]||{count:0,total:0};
+  let h='Today Paid ('+fmtDate(t)+'): '+today.count+' ta = '+today.total+' Tk';
+  let keys=Object.keys(map).sort().reverse();
+  if(keys.length){
+    h+='<br><small>';
+    keys.forEach(k=>{
+      h+=fmtDate(k)+': '+map[k].count+' ta = '+map[k].total+' Tk<br>';
+    });
+    h+='</small>';
+  }
+  todayPaid.innerHTML=h;
+}
 function showAll(){
+  showTodayPaid();showProfitPosts();
+  let m=thisMonth(),q=(search.value||'').toLowerCase();
+  let carryMap={},motTotal=0;
+  D.forEach(x=>{
+    let rem=x.due-x.paid;
+    if(rem>0)motTotal+=rem;
+    let xm=(x.date||'').slice(0,7);
+    if(rem>0&&xm<m){
+      if(!carryMap[xm])carryMap[xm]={count:0,total:0};
+      carryMap[xm].count++;carryMap[xm].total+=rem;
+    }
+  });
+  motDue.textContent=motTotal;
+  let carryKeys=Object.keys(carryMap).sort().reverse();
+  let carryHtml='',monthHtml='📅 '+monthName(m)+' '+m.slice(0,4);
+  if(carryKeys.length){
+    carryKeys.forEach(k=>{
+      carryHtml+=monthName(k)+' Due: '+carryMap[k].count+' ta = '+carryMap[k].total+' Tk<br>';
+      monthHtml+='<br>'+monthName(k)+' Due: '+carryMap[k].count+' ta = '+carryMap[k].total+' Tk';
+    });
+  }else{
+    let prev=new Date();prev.setMonth(prev.getMonth()-1);
+    let prevName=prev.toLocaleDateString('en-GB',{month:'long'});
+    carryHtml+=prevName+' Due: 0 ta = 0 Tk<br>';
+    monthHtml+='<br>'+prevName+' Due: 0 ta = 0 Tk';
+  }
+  carryLines.innerHTML=carryHtml;
+  monthBox.innerHTML=monthHtml;
   let parties=[...new Set(D.map(x=>(x.party||'').trim()).filter(Boolean))];
   let pb=`<button class="pbtn ${partyFilter==''?'active':''}" onclick="setParty('')">All Parties</button>`;
   parties.forEach(p=>{
     pb+=`<button class="pbtn ${partyFilter==p?'active':''}" onclick="setParty('${p.replace(/'/g,"\\'")}')">${p}</button>`;
   });
   partyBtns.innerHTML=pb;
-  let q=(search.value||'').toLowerCase();
   let a=0,d=0,p=0,c=0,e=0,r=0,h='',lastHead=null,no=0;
   D.forEach((x,i)=>{
+    let rem=x.due-x.paid;
+    let inMonth=(x.date||'').slice(0,7)==m||rem>0||(x.paidDate||'').slice(0,7)==m;
+    if(!q&&!inMonth)return;
     if(partyFilter&&(x.party||'').trim()!=partyFilter)return;
     let text=((x.vehicle||'')+' '+(x.mobile||'')+' '+(x.party||'')).toLowerCase();
     if(q&&!text.includes(q))return;
@@ -219,7 +329,7 @@ function showAll(){
     if(x.headline&&x.headline!=lastHead){
       h+=`<tr class="head"><td colspan="13">${x.headline}</td></tr>`;lastHead=x.headline;
     }
-    let rem=x.due-x.paid,done=rem<=0,action='';
+    let done=rem<=0,action='';
     if(!done||isAdmin){
       action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
     }
