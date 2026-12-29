@@ -56,9 +56,9 @@ Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id=
 <label class="y">Party Name</label><input id="party" placeholder="Party Name">
 <label>Paste Full List (Headline + Vehicles + Mobile)</label>
 <textarea id="list" placeholder="11/12/2026 PORTLINK TO SAIHAM&#10;LOT:2200&#10;U ADV:17000&#10;S ADV:17000&#10;1.Dm ta 20-2787 48BL&#10;01754435575 M"></textarea>
-<label class="y">Rent (Per Vehicle)</label><input type="number" id="rent" placeholder="Rent">
-<label>Advance (Per Vehicle)</label><input type="number" id="advance">
-<label class="y">Due (Per Vehicle)</label><input type="number" id="due" value="3500">
+<label class="y">Rent (Per Vehicle)</label><input type="number" id="rent" placeholder="Rent" oninput="calcDue()">
+<label>Advance (Per Vehicle)</label><input type="number" id="advance" placeholder="Advance" oninput="calcDue()">
+<label class="y">Due (Per Vehicle) - Auto</label><input type="number" id="due" placeholder="Auto" readonly>
 <label>Paid (Per Vehicle)</label><input type="number" id="paid">
 <label class="y" id="commLabel">Commission (Per Vehicle)</label><input type="number" id="commission">
 <label id="excessLabel">Excess Com (Per Vehicle)</label><input type="number" id="excessCom">
@@ -85,6 +85,10 @@ let isAdmin=USERS[me]&&USERS[me].role=='admin';
 let isRassel=me=='Md Rassel';
 let partyFilter='';
 let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
+function calcDue(){
+  let r=+rent.value||0,a=+advance.value||0;
+  due.value=(rent.value===''&&advance.value==='')?'':(r-a);
+}
 function findHead(x){
   for(let k in x){
     let v=x[k];
@@ -95,6 +99,7 @@ function findHead(x){
 D.forEach(x=>{
   x.due=(+x.due||+x.baki||3500);x.baki=x.due;
   x.paid=+x.paid||0;x.advance=+x.advance||0;x.commission=+x.commission||0;x.excessCom=+x.excessCom||0;
+  x.paidBy=x.paidBy||'';
   x.rent=+x.rent||(x.advance+x.due);
   x.headline=findHead(x);
   if(!x.headline&&x.date=='2026-12-11')x.headline='11/12/2026 PORTLINK TO SAIHAM\nLOT:2200\nU ADV:17000\nS ADV:17000';
@@ -123,9 +128,9 @@ function hideProfit(){
 }
 function start(){
   loginBox.style.display='none';app.style.display='block';
-  who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff - View Only)');
+  who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff)');
   date.value=new Date().toISOString().slice(0,10);
-  hideProfit();showAll();
+  calcDue();hideProfit();showAll();
 }
 function setParty(p){partyFilter=p;showAll()}
 function addAll(){
@@ -140,13 +145,13 @@ function addAll(){
   });
   if(!vehicles.length)return alert('Vehicle list paoa jay nai');
   let adv=+advance.value||0,rnt=+rent.value||0;
-  let du=rnt>0?(rnt-adv):(+due.value||3500);
-  if(!rnt)rnt=adv+du;
+  let du=rnt-adv;
+  let pd=+paid.value||0;
   let batch=Date.now();
   vehicles.forEach(v=>D.push({
     batch:batch,date:date.value,party:party.value.trim(),headline:headline.join('\n'),
     vehicle:v.vehicle,mobile:v.mobile,rent:rnt,advance:adv,
-    due:du,baki:du,paid:isAdmin?(+paid.value||0):0,
+    due:du,baki:du,paid:pd,paidBy:pd>0?me:'',
     commission:isRassel?(+commission.value||0):0,
     excessCom:isRassel?(+excessCom.value||0):0
   }));
@@ -166,9 +171,8 @@ function setExcess(i,v){
   save();showAll();
 }
 function fullPaid(i){
-  if(!isAdmin)return alert('Paid shudhu Admin dite parbe');
-  if(D[i].paid>=D[i].due){D[i].paid=0}
-  else{if(!confirm('Paid confirm?'))return;D[i].paid=D[i].due;}
+  if(D[i].paid>=D[i].due){D[i].paid=0;D[i].paidBy='';}
+  else{if(!confirm('Paid confirm?'))return;D[i].paid=D[i].due;D[i].paidBy=me;}
   save();showAll();
 }
 function edit(i){
@@ -176,18 +180,18 @@ function edit(i){
   let x=D[i],v;
   v=prompt('Rent (Vara)',x.rent);if(v===null)return;x.rent=+v||0;
   v=prompt('Advance (Ogrim)',x.advance);if(v===null)return;x.advance=+v||0;
-  v=prompt('Due (Baki)',x.rent-x.advance);if(v===null)return;
-  x.due=+v||0;x.baki=x.due;
-  if(!x.rent)x.rent=x.advance+x.due;
+  x.due=x.rent-x.advance;x.baki=x.due;
   v=prompt('Paid',x.paid);if(v===null)return;x.paid=+v||0;
+  x.paidBy=x.paid>0?(x.paidBy||me):'';
   v=prompt('Vehicle No',x.vehicle||'');if(v===null)return;x.vehicle=v;
   v=prompt('Mobile',x.mobile||'');if(v===null)return;x.mobile=v;
   v=prompt('Party Name',x.party||'');if(v===null)return;x.party=v;
   save();showAll();alert('Edit saved');
 }
 function setPaid(i,v){
-  if(!isAdmin)return alert('Paid shudhu Admin dite parbe');
-  D[i].paid=+v||0;save();showAll();
+  D[i].paid=+v||0;
+  D[i].paidBy=D[i].paid>0?me:'';
+  save();showAll();
 }
 function del(i){
   if(!isAdmin)return alert('Delete shudhu Admin korte parbe');
@@ -211,12 +215,13 @@ function showAll(){
       h+=`<tr class="head"><td colspan="13">${x.headline}</td></tr>`;lastHead=x.headline;
     }
     let rem=x.due-x.paid,done=rem<=0,action='';
+    action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
     if(isAdmin){
-      action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button><button class="editbtn" onclick="edit(${i})">Edit</button><button class="del" onclick="del(${i})">Delete</button>`;
+      action+=`<button class="editbtn" onclick="edit(${i})">Edit</button><button class="del" onclick="del(${i})">Delete</button>`;
     }
     let commCell=isRassel?'<input type="number" value="'+x.commission+'" onchange="setCommission('+i+',this.value)">':x.commission;
     let excessCell=isRassel?'<input type="number" value="'+(x.excessCom||0)+'" onchange="setExcess('+i+',this.value)">':(x.excessCom||0);
-    h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td><td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td><td><b>${x.rent}</b></td><td>${x.advance}</td><td class="baki">${done?'':x.due}</td><td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':(isAdmin?'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">':'0')}</td><td class="rem">${done?0:rem}</td><td class="commCol">${commCell}</td><td class="commCol">${excessCell}</td><td class="commCol">${x.commission-(x.excessCom||0)}</td><td>${action}</td></tr>`;
+    h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td><td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td><td><b>${x.rent}</b></td><td>${x.advance}</td><td class="baki">${done?'<span class="done">✔ '+(x.paidBy||'Paid')+'</span>':x.due}</td><td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">'}</td><td class="rem">${done?0:rem}</td><td class="commCol">${commCell}</td><td class="commCol">${excessCell}</td><td class="commCol">${x.commission-(x.excessCom||0)}</td><td>${action}</td></tr>`;
   });
   tbody.innerHTML=h;
   tR.textContent=r;tA.textContent=a;tD.textContent=d;tP.textContent=p;
