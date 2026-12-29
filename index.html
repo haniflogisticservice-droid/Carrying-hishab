@@ -128,7 +128,7 @@ function hideProfit(){
 }
 function start(){
   loginBox.style.display='none';app.style.display='block';
-  who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Staff)');
+  who.textContent='Login: '+me+(isAdmin?' (Admin)':' (Office)');
   date.value=new Date().toISOString().slice(0,10);
   calcDue();hideProfit();showAll();
 }
