@@ -43,8 +43,7 @@ th{background:#008000;color:#ffff00}
 tfoot td{background:#008000;color:#ffff00;font-weight:bold}
 .head td{background:#87CEEB !important;color:#003366 !important;font-weight:900;font-size:18px;line-height:1.5;padding:14px;white-space:pre-line}
 .veh{color:#0000cc;font-weight:bold}
-.baki{background:#87CEEB !important;color:#d60000;font-weight:900;font-size:17px}
-.rem{background:#ffe4e1;color:#d60000;font-weight:900;font-size:16px}
+.baki{background:#ffff00;color:#d60000;font-weight:900;font-size:17px}
 td input{width:70px;padding:6px;text-align:center}
 .paidbtn{background:#28a745;color:#fff;padding:8px 12px;margin:2px;width:auto}
 .editbtn{background:#fd7e14;color:#fff;padding:8px 12px;margin:2px;width:auto}
@@ -62,9 +61,8 @@ td input{width:70px;padding:6px;text-align:center}
 <div class="total">
 Total Remaining Due: <span id="motDue">0</span> Tk<br>
 <span id="carryLines"></span>
-Remaining Due: <span id="tB">0</span> Tk<br>
 Total Rent: <span id="tR">0</span> | Total Due: <span id="tD">0</span> | Paid: <span id="tP">0</span><br>
-Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id="tC">0</span> | Excess Com: <span id="tE">0</span> | Total Profit: <span id="tProfit">0</span></span>
+Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id="tC">0</span> | Total Profit: <span id="tProfit">0</span></span>
 </div>
 <div class="month" id="monthBox"></div>
 <div class="today" id="todayPaid">Today Paid: 0 ta = 0 Tk</div>
@@ -105,9 +103,9 @@ Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id=
 <button class="y" onclick="setParty('')">Show All Parties</button>
 <button class="logout" onclick="logout()">Logout</button>
 <div class="wrap"><table>
-<thead><tr><th>No</th><th>Date</th><th>Party</th><th>Vehicle No</th><th>Rent</th><th>Advance</th><th>Due</th><th>Paid</th><th>Remaining Due</th><th class="commCol">Commission</th><th class="commCol">Excess Com</th><th class="commCol">Profit</th><th>Action</th></tr></thead>
+<thead><tr><th>No</th><th>Date</th><th>Party</th><th>Vehicle No</th><th>Rent</th><th>Advance</th><th>Due</th><th>Paid</th><th class="commCol">Commission</th><th class="commCol">Profit</th><th>Action</th></tr></thead>
 <tbody id="tbody"></tbody>
-<tfoot><tr><td colspan="4" id="fCount">Total 0 Vehicles</td><td id="fR">0</td><td id="fA">0</td><td id="fD">0</td><td id="fP">0</td><td id="fB">0</td><td id="fC" class="commCol">0</td><td id="fE" class="commCol">0</td><td id="fProfit" class="commCol">0</td><td></td></tr></tfoot>
+<tfoot><tr><td colspan="4" id="fCount">Total 0 Vehicles</td><td id="fR">0</td><td id="fA">0</td><td id="fD">0</td><td id="fP">0</td><td id="fC" class="commCol">0</td><td id="fProfit" class="commCol">0</td><td></td></tr></tfoot>
 </table></div>
 </div>
 </main>
@@ -318,12 +316,6 @@ function setCommission(i,v){
   D.forEach(x=>{if(x.batch==b)x.commission=amt});
   save();showAll();
 }
-function setExcess(i,v){
-  if(!isRassel)return;
-  let amt=+v||0,b=D[i].batch;
-  D.forEach(x=>{if(x.batch==b)x.excessCom=amt});
-  save();showAll();
-}
 function fullPaid(i){
   if(D[i].paid>=D[i].due){
     if(!isAdmin)return alert('Only Admin Can Undo');
@@ -422,21 +414,20 @@ function showAll(){
     if(q&&!text.includes(q))return;
     no++;a+=x.advance;d+=x.due;p+=x.paid;c+=x.commission;e+=(+x.excessCom||0);r+=x.rent;
     if(x.headline&&x.headline!=lastHead){
-      h+=`<tr class="head"><td colspan="13">${x.headline}</td></tr>`;lastHead=x.headline;
+      h+=`<tr class="head"><td colspan="11">${x.headline}</td></tr>`;lastHead=x.headline;
     }
     let done=rem<=0,action='';
     if(!done||isAdmin)action+=`<button class="paidbtn" onclick="fullPaid(${i})">${done?'Undo':'Paid'}</button>`;
     if(isAdmin)action+=`<button class="editbtn" onclick="edit(${i})">Edit</button><button class="del" onclick="del(${i})">Delete</button>`;
     let commCell=isRassel?'<input type="number" value="'+x.commission+'" onchange="setCommission('+i+',this.value)">':x.commission;
-    let excessCell=isRassel?'<input type="number" value="'+(x.excessCom||0)+'" onchange="setExcess('+i+',this.value)">':(x.excessCom||0);
-    h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td><td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td><td><b>${x.rent}</b></td><td>${x.advance}</td><td class="baki">${done?'<span class="done">✔ '+(x.paidBy||'Paid')+'</span>':x.due}</td><td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">'}</td><td class="rem">${done?0:rem}</td><td class="commCol">${commCell}</td><td class="commCol">${excessCell}</td><td class="commCol">${x.commission-(x.excessCom||0)}</td><td>${action}</td></tr>`;
+    h+=`<tr><td>${no}</td><td>${x.date||''}</td><td>${x.party||''}</td><td><span class="veh">${x.vehicle||''}</span><br>${x.mobile||''}</td><td><b>${x.rent}</b></td><td>${x.advance}</td><td class="baki">${done?'<span class="done">✔ '+(x.paidBy||'Paid')+'</span>':x.due}</td><td>${done?'<span class="done">✔ Paid '+x.paid+'</span>':'<input type="number" placeholder="0" onchange="setPaid('+i+',this.value)">'}</td><td class="commCol">${commCell}</td><td class="commCol">${x.commission-(x.excessCom||0)}</td><td>${action}</td></tr>`;
   });
   tbody.innerHTML=h;
   tR.textContent=r;tA.textContent=a;tD.textContent=d;tP.textContent=p;
-  tB.textContent=d-p;tC.textContent=c;tE.textContent=e;tProfit.textContent=c-e;
+  tC.textContent=c;tProfit.textContent=c-e;
   fCount.textContent='Total '+no+' Vehicles';
   fR.textContent=r;fA.textContent=a;fD.textContent=d;
-  fP.textContent=p;fB.textContent=d-p;fC.textContent=c;fE.textContent=e;fProfit.textContent=c-e;
+  fP.textContent=p;fC.textContent=c;fProfit.textContent=c-e;
 }
 if(USERS[me])start();
 </script>
