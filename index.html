@@ -17,16 +17,10 @@ main{padding:10px}
 .profitBox{background:#fff;border:2px solid #008000;border-radius:8px;padding:10px;margin-top:8px;font-weight:bold}
 .profitBox h3{margin:0;text-align:center;color:#006400}
 .profitTotal{text-align:center;font-weight:900;font-size:18px;color:#006400;margin:10px 0 2px;line-height:1.6}
-.profitItem{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ccc;padding:7px 2px;font-size:13px;line-height:1.5;font-weight:bold}
-.profitItem button{width:auto;padding:6px 10px;margin:2px;background:#dc3545;color:#fff}
-.profitItem button.editProfitBtn{background:#fd7e14}
 .partyBalance{background:#ffffe0;border:1px solid #008000;border-radius:6px;padding:8px;margin-top:8px;line-height:1.7;font-size:13px;display:none;max-height:300px;overflow-y:auto;font-weight:bold}
 #profitPartyBtns{margin-top:8px;display:flex;overflow-x:auto;padding-bottom:4px}
 .ppbtn{width:auto;white-space:nowrap;padding:8px 12px;margin:3px;background:#fff;color:#008000;border:2px solid #008000;border-radius:20px;font-size:13px;font-weight:900}
 .ppbtn.active{background:#008000;color:#ffff00}
-.profitGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
-.profitGrid label{margin-top:8px;font-size:11px;padding:6px 2px;text-align:center;white-space:nowrap}
-.profitGrid input{padding:9px 3px;font-size:12px}
 label{display:block;background:#008000;color:#ffff00;padding:7px;border-radius:6px 6px 0 0;margin-top:10px;font-weight:900;font-size:14px}
 label.y{background:#ffff00;color:#008000}
 input,textarea{width:100%;padding:10px;border:1px solid #008000;border-radius:0 0 6px 6px;font-size:15px;font-weight:900}
@@ -74,19 +68,9 @@ Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id=
 <div class="profitBox" id="profitBox" style="display:none">
 <h3>💰 Profit (Only Md Rassel)</h3>
 <label>Search Party</label>
-<input id="profitSearch" placeholder="Search Party Name" oninput="showProfitPosts(true)" onclick="showProfitPosts(true)">
+<input id="profitSearch" placeholder="Search Party Name" oninput="showProfitPosts()">
 <div id="profitPartyBtns"></div>
 <div class="partyBalance" id="partyBalance"></div>
-<div id="profitList"></div>
-<div class="profitGrid">
-<div><label>Date</label><input type="date" id="profitDate"></div>
-<div><label class="y">Party Name</label><input id="profitParty" list="partyList" placeholder="Party"></div>
-<div><label>Income</label><input type="number" id="profitIncome" placeholder="Income" oninput="calcProfitPost()"></div>
-<div><label class="y">Expense</label><input type="number" id="profitExpense" placeholder="Expense" oninput="calcProfitPost()"></div>
-<div><label>Profit</label><input type="number" id="profitAmt" placeholder="Auto" readonly></div>
-<div><label class="y">Note</label><input id="profitNote" placeholder="Note"></div>
-</div>
-<button onclick="addProfit()">+ Profit Posting</button>
 <div class="profitTotal" id="profitMonthTotal"></div>
 </div>
 <p><b id="who"></b></p>
@@ -125,7 +109,7 @@ const USERS={
 let me=localStorage.getItem('staffLogin')||'';
 let isAdmin=USERS[me]&&USERS[me].role=='admin';
 let isRassel=me=='Md Rassel';
-let partyFilter='',profitPartyFilter='',profitBoxOpen=false;
+let partyFilter='',profitPartyFilter='';
 let D=JSON.parse(localStorage.getItem('hishab51')||'[]');
 let P=JSON.parse(localStorage.getItem('profitPosts')||'[]');
 function todayStr(){return new Date().toLocaleDateString('en-CA')}
@@ -142,10 +126,6 @@ function fmtDate(s){
 function calcDue(){
   let r=+rent.value||0,a=+advance.value||0;
   due.value=(rent.value===''&&advance.value==='')?'':(r-a);
-}
-function calcProfitPost(){
-  let inc=+profitIncome.value||0,exp=+profitExpense.value||0;
-  profitAmt.value=(profitIncome.value===''&&profitExpense.value==='')?'':(inc-exp);
 }
 function findHead(x){
   for(let k in x){
@@ -165,7 +145,6 @@ D.forEach(x=>{
 });
 save();
 function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
-function saveProfit(){localStorage.setItem('profitPosts',JSON.stringify(P))}
 function updatePartyList(){
   let parties=[...new Set([...D.map(x=>(x.party||'').trim()),...P.map(x=>(x.party||'').trim())].filter(Boolean))];
   partyList.innerHTML=parties.map(p=>'<option value="'+p+'">').join('');
@@ -174,8 +153,7 @@ function updatePartyList(){
 function selectAllDelete(box){
   if(!isRassel){box.checked=false;return alert('Shudhu Md Rassel parbe');}
   if(!box.checked)return;
-  let batch=box.dataset.batch;
-  let idx=[];
+  let batch=box.dataset.batch,idx=[];
   D.forEach((x,i)=>{if(String(x.batch)==String(batch))idx.push(i)});
   if(!confirm('Select All: ei entry-r '+idx.length+' ta gari ekshathe delete hobe. Sure?')){
     box.checked=false;return;
@@ -186,101 +164,58 @@ function selectAllDelete(box){
 }
 function setProfitParty(p){
   profitPartyFilter=(profitPartyFilter==p?'':p);
-  profitSearch.value=profitPartyFilter;
-  showProfitPosts(true);
+  showProfitPosts();
 }
-function addProfit(){
-  if(!isRassel)return;
-  let inc=+profitIncome.value||0,exp=+profitExpense.value||0,amt=inc-exp;
-  if(!profitParty.value.trim())return alert('Party Name');
-  if(!inc)return alert('Income');
-  P.push({date:profitDate.value||todayStr(),party:profitParty.value.trim(),income:inc,expense:exp,khoroch:exp,amount:amt,note:profitNote.value.trim()});
-  saveProfit();profitIncome.value='';profitExpense.value='';profitAmt.value='';profitNote.value='';showProfitPosts(profitBoxOpen);
-  alert('Profit Posting Saved: '+amt+' Tk');
-}
-function editProfit(i){
-  if(!isRassel)return;
-  let x=P[i],v;
-  v=prompt('Date (YYYY-MM-DD)',x.date||todayStr());if(v===null)return;x.date=v;
-  v=prompt('Party Name',x.party||'');if(v===null)return;x.party=v.trim();
-  v=prompt('Income',x.income||x.amount||0);if(v===null)return;x.income=+v||0;
-  v=prompt('Expense',x.expense||x.khoroch||0);if(v===null)return;x.expense=+v||0;x.khoroch=x.expense;
-  x.amount=x.income-x.expense;
-  v=prompt('Note',x.note||'');if(v===null)return;x.note=v;
-  saveProfit();showProfitPosts(true);alert('Profit Edit Saved: '+x.amount+' Tk');
-}
-function delProfit(i){
-  if(!isRassel)return;
-  if(confirm('Delete?')){P.splice(i,1);saveProfit();showProfitPosts(true);}
-}
-function showProfitPosts(openBox){
+function showProfitPosts(){
   updatePartyList();
   if(!isRassel){profitBox.style.display='none';return;}
   profitBox.style.display='block';
-  if(openBox)profitBoxOpen=true;
-  if(!profitDate.value)profitDate.value=todayStr();
   let m=thisMonth(),q=(profitSearch.value||'').toLowerCase();
   let parties=[...new Set([...D.map(x=>(x.party||'').trim()),...P.map(x=>(x.party||'').trim())].filter(Boolean))];
-  let partyProfitMap={},partyIncomeMap={},total=0,totalIncome=0;
-  parties.forEach(p=>{partyProfitMap[p]=0;partyIncomeMap[p]=0});
+  let partyProfitMap={},total=0;
+  parties.forEach(p=>partyProfitMap[p]=0);
   D.forEach(x=>{
     if((x.date||'').slice(0,7)==m){
       let pn=(x.party||'').trim(),pr=(+x.commission||0)-(+x.excessCom||0);
-      total+=pr;totalIncome+=+x.commission||0;
-      if(pn){partyProfitMap[pn]=(partyProfitMap[pn]||0)+pr;partyIncomeMap[pn]=(partyIncomeMap[pn]||0)+(+x.commission||0);}
+      total+=pr;
+      if(pn)partyProfitMap[pn]=(partyProfitMap[pn]||0)+pr;
     }
   });
   P.forEach(x=>{
     if((x.date||'').slice(0,7)==m){
       let pn=(x.party||'').trim();
-      total+=+x.amount||0;totalIncome+=+x.income||+x.amount||0;
-      if(pn){partyProfitMap[pn]=(partyProfitMap[pn]||0)+(+x.amount||0);partyIncomeMap[pn]=(partyIncomeMap[pn]||0)+(+x.income||+x.amount||0);}
+      total+=+x.amount||0;
+      if(pn)partyProfitMap[pn]=(partyProfitMap[pn]||0)+(+x.amount||0);
     }
   });
   let showParties=parties.filter(p=>!q||p.toLowerCase().includes(q));
   profitPartyBtns.innerHTML=showParties.map(p=>{
     return '<button class="ppbtn '+(profitPartyFilter==p?'active':'')+'" onclick="setProfitParty(\''+p.replace(/'/g,"\\'")+'\')"><b>'+p+'</b><br><b>'+(partyProfitMap[p]||0)+' Tk</b></button>';
   }).join('');
-  if(profitBoxOpen){
-    let bh='<b>'+monthName(m)+' Party Wise Profit</b><br>';
-    showParties.forEach(p=>{bh+='<b>'+p+': '+(partyProfitMap[p]||0)+' Tk</b><br>'});
-    bh+='<br><b>All Party Income Amount</b><br>';
-    showParties.forEach(p=>{bh+='<b>'+p+': Income '+(partyIncomeMap[p]||0)+' Tk</b><br>'});
-    bh+='<b>Total Income: '+totalIncome+' Tk</b><br>';
-    bh+='<br><b>'+monthName(m)+' Profit Details</b><br>';
-    let batchMap={};
+  if(profitPartyFilter){
+    let bh='<b>'+profitPartyFilter+'</b><br><b>'+monthName(m)+' Profit: '+(partyProfitMap[profitPartyFilter]||0)+' Tk</b><br><br><b>Details:</b><br>';
+    let batchMap={},hasDetail=false;
     D.forEach(x=>{
-      if((x.date||'').slice(0,7)==m&&(!profitPartyFilter||(x.party||'').trim()==profitPartyFilter)){
+      if((x.date||'').slice(0,7)==m&&(x.party||'').trim()==profitPartyFilter){
         let k=x.batch||x.date;
-        if(!batchMap[k])batchMap[k]={date:x.date,party:x.party,count:0,income:0,expense:0,profit:0};
+        if(!batchMap[k])batchMap[k]={date:x.date,count:0,income:0,expense:0,profit:0};
         batchMap[k].count++;batchMap[k].income+=+x.commission||0;batchMap[k].expense+=+x.excessCom||0;batchMap[k].profit+=(+x.commission||0)-(+x.excessCom||0);
       }
     });
-    let hasDetail=false;
     Object.values(batchMap).forEach(b=>{
-      if(b.profit!==0||b.income!==0){hasDetail=true;bh+='<b>'+fmtDate(b.date)+' - '+b.party+' - '+b.count+' Vehicles<br>Income '+b.income+' - Expense '+b.expense+' = Profit '+b.profit+' Tk</b><br>';}
+      hasDetail=true;
+      bh+='<b>'+fmtDate(b.date)+' - '+b.count+' Vehicles<br>Income '+b.income+' - Expense '+b.expense+' = Profit '+b.profit+' Tk</b><br>';
     });
     P.forEach(x=>{
-      if((x.date||'').slice(0,7)==m&&(!profitPartyFilter||(x.party||'').trim()==profitPartyFilter)){
+      if((x.date||'').slice(0,7)==m&&(x.party||'').trim()==profitPartyFilter){
         hasDetail=true;
-        bh+='<b>'+fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = Profit '+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'<br>';
+        bh+='<b>'+fmtDate(x.date)+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = Profit '+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'<br>';
       }
     });
     if(!hasDetail)bh+='No Profit Details<br>';
-    if(profitPartyFilter)bh+='<br><b>'+profitPartyFilter+' Profit Balance: '+(partyProfitMap[profitPartyFilter]||0)+' Tk</b>';
     partyBalance.style.display='block';
     partyBalance.innerHTML=bh;
   }else partyBalance.style.display='none';
-  let h='';
-  if(profitPartyFilter){
-    P.slice().reverse().forEach((x,ri)=>{
-      let i=P.length-1-ri;
-      if((x.party||'').trim()==profitPartyFilter&&(x.date||'').slice(0,7)==m){
-        h+='<div class="profitItem"><span><b>'+fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = '+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'</span><span><button class="editProfitBtn" onclick="editProfit('+i+')">Edit</button><button onclick="delProfit('+i+')">Delete</button></span></div>';
-      }
-    });
-  }
-  profitList.innerHTML=h;
   profitMonthTotal.innerHTML='<b>Total Profit: '+total+' Tk</b>';
 }
 function login(){
@@ -393,7 +328,7 @@ function showTodayPaid(){
   todayPaid.innerHTML=h;
 }
 function showAll(){
-  showTodayPaid();showProfitPosts(false);updatePartyList();
+  showTodayPaid();showProfitPosts();updatePartyList();
   let m=thisMonth(),q=(search.value||'').toLowerCase();
   let carryMap={},totalRem=0;
   D.forEach(x=>{
