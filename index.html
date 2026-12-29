@@ -83,7 +83,6 @@ Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id=
 <div><label>Profit</label><input type="number" id="profitAmt" placeholder="Auto" readonly></div>
 <div><label class="y">Note</label><input id="profitNote" placeholder="Note"></div>
 </div>
-<datalist id="partyList"></datalist>
 <button onclick="addProfit()">+ Profit Posting</button>
 <div class="profitTotal" id="profitMonthTotal"></div>
 </div>
@@ -92,7 +91,8 @@ Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id=
 <label>🔍 Search (2/3 Digit)</label>
 <input id="search" placeholder="278 / 0175 / Party Name" oninput="showAll()">
 <label>Date</label><input type="date" id="date">
-<label class="y">Party Name</label><input id="party" placeholder="Party Name">
+<label class="y">Party Name</label><input id="party" list="partyList" autocomplete="off" placeholder="3 okkhor type koro, auto ashbe">
+<datalist id="partyList"></datalist>
 <label>Paste Full List (Headline + Vehicles + Mobile)</label>
 <textarea id="list" placeholder="11/12/2026 PORTLINK TO SAIHAM&#10;LOT:2200&#10;U ADV:17000&#10;S ADV:17000&#10;1.Dm ta 20-2787 48BL&#10;01754435575 M"></textarea>
 <label class="y">Rent (Per Vehicle)</label><input type="number" id="rent" placeholder="Rent" oninput="calcDue()">
@@ -163,6 +163,11 @@ D.forEach(x=>{
 save();
 function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
 function saveProfit(){localStorage.setItem('profitPosts',JSON.stringify(P))}
+function updatePartyList(){
+  let parties=[...new Set([...D.map(x=>(x.party||'').trim()),...P.map(x=>(x.party||'').trim())].filter(Boolean))];
+  partyList.innerHTML=parties.map(p=>'<option value="'+p+'">').join('');
+  return parties;
+}
 function setProfitParty(p){
   profitPartyFilter=(profitPartyFilter==p?'':p);
   profitSearch.value=profitPartyFilter;
@@ -193,13 +198,13 @@ function delProfit(i){
   if(confirm('Delete?')){P.splice(i,1);saveProfit();showProfitPosts(true);}
 }
 function showProfitPosts(openBox){
+  updatePartyList();
   if(!isRassel){profitBox.style.display='none';return;}
   profitBox.style.display='block';
   if(openBox)profitBoxOpen=true;
   if(!profitDate.value)profitDate.value=todayStr();
   let m=thisMonth(),q=(profitSearch.value||'').toLowerCase();
   let parties=[...new Set([...D.map(x=>(x.party||'').trim()),...P.map(x=>(x.party||'').trim())].filter(Boolean))];
-  partyList.innerHTML=parties.map(p=>'<option value="'+p+'">').join('');
   let partyProfitMap={},partyIncomeMap={},total=0,totalIncome=0;
   parties.forEach(p=>{partyProfitMap[p]=0;partyIncomeMap[p]=0});
   D.forEach(x=>{
@@ -372,7 +377,7 @@ function showTodayPaid(){
   todayPaid.innerHTML=h;
 }
 function showAll(){
-  showTodayPaid();showProfitPosts(false);
+  showTodayPaid();showProfitPosts(false);updatePartyList();
   let m=thisMonth(),q=(search.value||'').toLowerCase();
   let carryMap={},totalRem=0;
   D.forEach(x=>{
