@@ -17,7 +17,8 @@ main{padding:10px}
 .profitBox h3{margin:0;text-align:center;color:#006400}
 .profitTotal{text-align:center;font-weight:900;font-size:18px;color:#006400;margin:10px 0 2px;line-height:1.6}
 .profitItem{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ccc;padding:7px 2px;font-size:13px;line-height:1.5}
-.profitItem button{width:auto;padding:6px 10px;margin:0;background:#dc3545;color:#fff}
+.profitItem button{width:auto;padding:6px 10px;margin:2px;background:#dc3545;color:#fff}
+.profitItem button.editProfitBtn{background:#fd7e14}
 .partyBalance{background:#ffffe0;border:1px solid #008000;border-radius:6px;padding:8px;margin-top:8px;line-height:1.7;font-size:13px;display:none;max-height:300px;overflow-y:auto}
 #profitPartyBtns{margin-top:8px;display:flex;overflow-x:auto;padding-bottom:4px}
 .ppbtn{width:auto;white-space:nowrap;padding:8px 12px;margin:3px;background:#fff;color:#008000;border:2px solid #008000;border-radius:20px;font-size:13px}
@@ -40,9 +41,9 @@ table{border-collapse:collapse;width:100%;background:#fff;font-size:13px}
 th,td{border:1px solid #ccc;padding:6px;text-align:center;white-space:nowrap}
 th{background:#008000;color:#ffff00}
 tfoot td{background:#008000;color:#ffff00;font-weight:bold}
-.head td{background:#87CEEB;color:#003366;font-weight:900;font-size:18px;line-height:1.5;padding:14px;white-space:pre-line}
+.head td{background:#87CEEB !important;color:#003366 !important;font-weight:900;font-size:18px;line-height:1.5;padding:14px;white-space:pre-line}
 .veh{color:#0000cc;font-weight:bold}
-.baki{background:#ffff00;color:#d60000;font-weight:900;font-size:17px}
+.baki{background:#87CEEB !important;color:#d60000;font-weight:900;font-size:17px}
 .rem{background:#ffe4e1;color:#d60000;font-weight:900;font-size:16px}
 td input{width:70px;padding:6px;text-align:center}
 .paidbtn{background:#28a745;color:#fff;padding:8px 12px;margin:2px;width:auto}
@@ -176,6 +177,17 @@ function addProfit(){
   saveProfit();profitIncome.value='';profitExpense.value='';profitAmt.value='';profitNote.value='';showProfitPosts(profitBoxOpen);
   alert('Profit Posting Saved: '+amt+' Tk');
 }
+function editProfit(i){
+  if(!isRassel)return;
+  let x=P[i],v;
+  v=prompt('Date (YYYY-MM-DD)',x.date||todayStr());if(v===null)return;x.date=v;
+  v=prompt('Party Name',x.party||'');if(v===null)return;x.party=v.trim();
+  v=prompt('Income',x.income||x.amount||0);if(v===null)return;x.income=+v||0;
+  v=prompt('Expense',x.expense||x.khoroch||0);if(v===null)return;x.expense=+v||0;x.khoroch=x.expense;
+  x.amount=x.income-x.expense;
+  v=prompt('Note',x.note||'');if(v===null)return;x.note=v;
+  saveProfit();showProfitPosts(true);alert('Profit Edit Saved: '+x.amount+' Tk');
+}
 function delProfit(i){
   if(!isRassel)return;
   if(confirm('Delete?')){P.splice(i,1);saveProfit();showProfitPosts(true);}
@@ -243,7 +255,7 @@ function showProfitPosts(openBox){
     P.slice().reverse().forEach((x,ri)=>{
       let i=P.length-1-ri;
       if((x.party||'').trim()==profitPartyFilter&&(x.date||'').slice(0,7)==m){
-        h+='<div class="profitItem"><span>'+fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = <b>'+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'</span><button onclick="delProfit('+i+')">Delete</button></div>';
+        h+='<div class="profitItem"><span>'+fmtDate(x.date)+' - '+x.party+'<br>Income '+(x.income||x.amount)+' - Expense '+(x.expense||x.khoroch||0)+' = <b>'+x.amount+' Tk</b>'+(x.note?' - '+x.note:'')+'</span><span><button class="editProfitBtn" onclick="editProfit('+i+')">Edit</button><button onclick="delProfit('+i+')">Delete</button></span></div>';
       }
     });
   }
