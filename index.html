@@ -15,9 +15,12 @@ main{padding:10px}
 .month{background:#fff;color:#d60000;border:2px solid #d60000;border-radius:8px;text-align:center;padding:8px;font-weight:900;margin-top:8px;line-height:1.6}
 .profitBox{background:#fff;border:2px solid #008000;border-radius:8px;padding:10px;margin-top:8px}
 .profitBox h3{margin:0;text-align:center;color:#006400}
-.profitTotal{text-align:center;font-weight:900;font-size:18px;color:#006400;margin:8px 0}
+.profitTotal{text-align:center;font-weight:900;font-size:18px;color:#006400;margin:8px 0;line-height:1.6}
 .profitItem{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ccc;padding:7px 2px;font-size:14px}
 .profitItem button{width:auto;padding:6px 10px;margin:0;background:#dc3545;color:#fff}
+.partyProfit{background:#ffffe0;border:1px solid #008000;border-radius:6px;padding:8px;margin-top:8px;line-height:1.7;font-weight:bold}
+.profitDetails{background:#fff;border:1px solid #008000;border-radius:6px;padding:8px;margin-top:8px;line-height:1.7;font-size:14px}
+.profitDetails div{border-top:1px solid #ccc;padding:6px 0}
 label{display:block;background:#008000;color:#ffff00;padding:7px;border-radius:6px 6px 0 0;margin-top:10px;font-weight:bold;font-size:14px}
 label.y{background:#ffff00;color:#008000}
 input,textarea{width:100%;padding:10px;border:1px solid #008000;border-radius:0 0 6px 6px;font-size:15px}
@@ -52,7 +55,7 @@ td input{width:70px;padding:6px;text-align:center}
 </div>
 <div id="app" style="display:none">
 <div class="total">
-Mot Remaining Due (Ager Mash + Ei Mash): <span id="motDue">0</span> Tk<br>
+Total Remaining Due: <span id="motDue">0</span> Tk<br>
 <span id="carryLines"></span>
 Remaining Due: <span id="tB">0</span> Tk<br>
 Total Rent: <span id="tR">0</span> | Total Due: <span id="tD">0</span> | Paid: <span id="tP">0</span><br>
@@ -61,9 +64,15 @@ Advance: <span id="tA">0</span><span id="commTotalWrap"> | Commission: <span id=
 <div class="month" id="monthBox"></div>
 <div class="today" id="todayPaid">Today Paid: 0 ta = 0 Tk</div>
 <div class="profitBox" id="profitBox" style="display:none">
-<h3>💰 Profit Posting (Only Md Rassel)</h3>
-<div class="profitTotal">Total Posted Profit: <span id="profitTotal">0</span> Tk</div>
-<label>Profit Amount</label><input type="number" id="profitAmt" placeholder="Profit Amount">
+<h3>💰 Profit (Only Md Rassel)</h3>
+<div class="partyProfit" id="partyProfit"></div>
+<div class="profitDetails" id="profitDetails"></div>
+<div class="profitTotal" id="profitMonthTotal"></div>
+<label>Profit Date</label><input type="date" id="profitDate">
+<label class="y">Party Name</label><input id="profitParty" placeholder="Party Name">
+<label>Income Amount</label><input type="number" id="profitIncome" placeholder="Income" oninput="calcProfitPost()">
+<label class="y">Khoroch</label><input type="number" id="profitKhoroch" placeholder="Khoroch" oninput="calcProfitPost()">
+<label>Profit (Khoroch Bad Diye) - Auto</label><input type="number" id="profitAmt" placeholder="Auto" readonly>
 <label class="y">Note (Optional)</label><input id="profitNote" placeholder="Note">
 <button onclick="addProfit()">+ Profit Posting</button>
 <div id="profitList"></div>
@@ -121,6 +130,10 @@ function calcDue(){
   let r=+rent.value||0,a=+advance.value||0;
   due.value=(rent.value===''&&advance.value==='')?'':(r-a);
 }
+function calcProfitPost(){
+  let inc=+profitIncome.value||0,kh=+profitKhoroch.value||0;
+  profitAmt.value=(profitIncome.value===''&&profitKhoroch.value==='')?'':(inc-kh);
+}
 function findHead(x){
   for(let k in x){
     let v=x[k];
@@ -142,10 +155,11 @@ function save(){localStorage.setItem('hishab51',JSON.stringify(D))}
 function saveProfit(){localStorage.setItem('profitPosts',JSON.stringify(P))}
 function addProfit(){
   if(!isRassel)return;
-  let amt=+profitAmt.value||0;
-  if(!amt)return alert('Profit Amount likho');
-  P.push({date:todayStr(),amount:amt,note:profitNote.value.trim()});
-  saveProfit();profitAmt.value='';profitNote.value='';showProfitPosts();
+  let inc=+profitIncome.value||0,kh=+profitKhoroch.value||0,amt=inc-kh;
+  if(!profitParty.value.trim())return alert('Party Name likho');
+  if(!inc)return alert('Income Amount likho');
+  P.push({date:profitDate.value||todayStr(),party:profitParty.value.trim(),income:inc,khoroch:kh,amount:amt,note:profitNote.value.trim()});
+  saveProfit();profitIncome.value='';profitKhoroch.value='';profitAmt.value='';profitNote.value='';showProfitPosts();
   alert('Profit posting saved: '+amt+' Tk');
 }
 function delProfit(i){
@@ -155,12 +169,76 @@ function delProfit(i){
 function showProfitPosts(){
   if(!isRassel){profitBox.style.display='none';return;}
   profitBox.style.display='block';
+  if(!profitDate.value)profitDate.value=todayStr();
+  let m=thisMonth();
+  let partyMap={},partyTotal=0;
+  D.forEach(x=>{
+    if((x.date||'').slice(0,7)==m){
+      let pr=(+x.commission||0)-(+x.excessCom||0);
+      if(pr!==0){
+        let pn=(x.party||'No Party').trim();
+        partyMap[pn]=(partyMap[pn]||0)+pr;partyTotal+=pr;
+      }
+    }
+  });
+  P.forEach(x=>{
+    if((x.date||'').slice(0,7)==m){
+      let pn=(x.party||x.note||'No Party').trim();
+      partyMap[pn]=(partyMap[pn]||0)+(+x.amount||0);partyTotal+=+x.amount||0;
+    }
+  });
+  let ph='<b>'+monthName(m)+' Party Wise Profit:</b><br>';
+  let pkeys=Object.keys(partyMap);
+  if(pkeys.length){
+    pkeys.forEach(k=>{ph+=k+': '+partyMap[k]+' Tk<br>'});
+  }else ph+='Ei mashe profit nai<br>';
+  ph+='<b>'+monthName(m)+' Total Profit: '+partyTotal+' Tk</b>';
+  partyProfit.innerHTML=ph;
+  let batchMap={};
+  D.forEach(x=>{
+    if((x.date||'').slice(0,7)==m){
+      let k=x.batch||(x.date+'|'+x.party);
+      if(!batchMap[k])batchMap[k]={date:x.date,party:x.party,headline:x.headline,count:0,comm:0,excess:0,profit:0};
+      batchMap[k].count++;
+      batchMap[k].comm+=+x.commission||0;
+      batchMap[k].excess+=+x.excessCom||0;
+      batchMap[k].profit+=(+x.commission||0)-(+x.excessCom||0);
+    }
+  });
+  let dh='<b>'+monthName(m)+' Profit Details:</b>';
+  let bkeys=Object.keys(batchMap);
+  if(bkeys.length){
+    bkeys.forEach(k=>{
+      let b=batchMap[k];
+      dh+='<div>📅 '+fmtDate(b.date)+' | <b>'+(b.party||'')+'</b> | '+b.count+' ta gari<br>Income/Commission: '+b.comm+' Tk | Khoroch/Excess: '+b.excess+' Tk | <b>Profit: '+b.profit+' Tk</b>'+(b.headline?'<br><small>'+b.headline.replace(/\n/g,' | ')+'</small>':'')+'</div>';
+    });
+  }else dh+='<div>Ei mashe details nai</div>';
+  P.forEach(x=>{
+    if((x.date||'').slice(0,7)==m){
+      dh+='<div>📅 '+fmtDate(x.date)+' | <b>'+(x.party||'')+'</b> | Profit Posting<br>Income: '+(x.income||x.amount)+' Tk | Khoroch: '+(x.khoroch||0)+' Tk | <b>Profit: '+x.amount+' Tk</b>'+(x.note?' | '+x.note:'')+'</div>';
+    }
+  });
+  profitDetails.innerHTML=dh;
+  let monthMap={};
+  P.forEach(x=>{
+    let k=(x.date||'').slice(0,7);
+    monthMap[k]=(monthMap[k]||0)+(+x.amount||0);
+  });
+  D.forEach(x=>{
+    let k=(x.date||'').slice(0,7);
+    let pr=(+x.commission||0)-(+x.excessCom||0);
+    if(pr!==0)monthMap[k]=(monthMap[k]||0)+pr;
+  });
+  let mh='';
+  Object.keys(monthMap).sort().reverse().forEach(k=>{
+    mh+=monthName(k)+' Total Profit: '+monthMap[k]+' Tk<br>';
+  });
+  profitMonthTotal.innerHTML=mh;
   let h='';
   P.slice().reverse().forEach((x,ri)=>{
     let i=P.length-1-ri;
-    h+='<div class="profitItem"><span>'+fmtDate(x.date)+' - <b>'+x.amount+' Tk</b>'+(x.note?' ('+x.note+')':'')+'</span><button onclick="delProfit('+i+')">Delete</button></div>';
+    h+='<div class="profitItem"><span>'+fmtDate(x.date)+' - '+(x.party||'')+'<br>Income '+(x.income||x.amount)+' - Khoroch '+(x.khoroch||0)+' = <b>'+x.amount+' Tk</b>'+(x.note?' ('+x.note+')':'')+'</span><button onclick="delProfit('+i+')">Delete</button></div>';
   });
-  profitTotal.textContent=P.reduce((s,x)=>s+(+x.amount||0),0);
   profitList.innerHTML=h||'<p style="text-align:center">No profit posting yet</p>';
 }
 function login(){
